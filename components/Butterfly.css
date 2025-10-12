@@ -1,0 +1,66 @@
+.butterfly-outer {
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  cursor: pointer;
+  user-select: none;
+  transform: translate(-50%, -50%);
+  transition: left var(--drift, 6000ms) linear, top var(--drift, 6000ms) linear,
+    transform 400ms ease-out;
+}
+
+.butterfly-inner {
+  width: 100%;
+  height: 100%;
+  background-image: url("https://cdn.prod.website-files.com/635bd94b8b533d5752353a36/6763c4448d6279222c8850c1_butterfly%203.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+  animation: float 9s ease-in-out infinite,
+    flutter 2.8s ease-in-out infinite alternate;
+}
+
+.butterfly-title {
+  color: rgb(72, 21, 94);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  max-width: 60%;
+  line-height: 1.2;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  overflow: hidden;
+  white-space: normal;
+  backdrop-filter: blur(2px);
+  border-radius: 10px;
+  padding: 4px 6px;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(200px, -50px) rotate(5deg);
+  }
+  50% {
+    transform: translate(200px, 0) rotate(-5deg);
+  }
+  75% {
+    transform: translate(100px, 50px) rotate(3deg);
+  }
+}
+
+@keyframes flutter {
+  0% {
+    transform: scale(1) rotate(-1deg);
+  }
+  100% {
+    transform: scale(1.02) rotate(1deg);
+  }
+}

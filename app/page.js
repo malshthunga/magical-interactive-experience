@@ -1,103 +1,113 @@
-import Image from "next/image";
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { db } from "@/lib/firebaseClient";
+import {
+  collection,
+  query,
+  orderBy,
+  limit,
+  onSnapshot,
+} from "firebase/firestore";
+import Butterfly from "../components/Butterfly";
+import UserViewModal from "@/components/UserViewModal";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const searchParams = useSearchParams();
+  const eventId = searchParams.get("eventId") || "";
+  const sectionId = searchParams.get("sectionId") || "";
+  const [feedbacks, setFeedbacks] = useState([]);
+  const [selected, setSelected] = useState(null);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  useEffect(() => {
+    let unsub = () => {};
+    // 1) Specific section: /?eventId=...&sectionId=...
+    if (eventId && sectionId) {
+      const ref = collection(
+        db,
+        "events",
+        eventId,
+        "sections",
+        sectionId,
+        "feedbacks"
+      );
+      const q = query(ref, orderBy("createdAt", "desc"), limit(10));
+      unsub = onSnapshot(q, (snap) => {
+        setFeedbacks(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      });
+    }
+    // 2) Whole event (all sections): /?eventId=...
+    else if (eventId && !sectionId) {
+      const q = query(
+        collectionGroup(db, "feedbacks"),
+        where("eventId", "==", eventId),
+        orderBy("createdAt", "desc"),
+        limit(10)
+      );
+      unsub = onSnapshot(q, (snap) => {
+        setFeedbacks(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      });
+    }
+    // 3) No params → all feedback (collectionGroup)
+    else {
+      const q = query(
+        collectionGroup(db, "feedbacks"),
+        orderBy("createdAt", "desc"),
+        limit(10)
+      );
+      unsub = onSnapshot(q, (snap) => {
+        setFeedbacks(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      });
+    }
+    return () => unsub();
+  }, [eventId, sectionId]);
+
+  const seedsRef = useRef({});
+  const seeds = useMemo(() => {
+    const s = seedsRef.current;
+    feedbacks.forEach((f) => {
+      if (!s[f.id]) {
+        s[f.id] = {
+          x: Math.random(),
+          y: Math.random(),
+          rot: (Math.random() - 0.5) * 14,
+          speed: 5000 + Math.random() * 5000,
+        };
+      }
+    });
+    return s;
+  }, [feedbacks]);
+
+  return (
+    <main className="background">
+      <div id="container">
+        {feedbacks.map((f) => (
+          <Butterfly
+            key={f.id}
+            title={f.title || "Untitled"}
+            seed={seeds[f.id]}
+            onClick={() => setSelected(f)}
+          />
+        ))}
+
+        {selected && (
+          <UserViewModal
+            open={open}
+            onClose={() => setSelected(null)}
+            feedback={selected}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+            <div className="h-full text-purple-900 text-[15px] leading-6 text-center whitespace-pre-wrap break-words [overflow-wrap:anywhere] [word-break:break-word]">
+              {selected.content}
+              {selected.name && (
+                <div className="mt-3 text-[13px] italic text-purple-900/85">
+                  <span className="font-semibold text-purple-700">From:</span>{" "}
+                  {selected.name}
+                </div>
+              )}
+            </div>
+          </UserViewModal>
+        )}
+      </div>
+    </main>
   );
 }

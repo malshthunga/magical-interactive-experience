@@ -1,0 +1,87 @@
+.u-modal-card {
+  min-width: 250px;
+  max-width: 480px;
+  width: 100%;
+  padding: 20px 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  background-image: url("https://cdn.prod.website-files.com/635bd94b8b533d5752353a36/6763e094c5a3d12101caf896_MirrorXR-Butterfly-Card.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  border-radius: 25px;
+
+  animation: modal-pop-in 0.35s ease-out;
+}
+
+.u-modal-header {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.u-modal-close-button {
+  color: white;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.u-modal-close-button:hover {
+  transform: scale(1.25);
+}
+
+.u-modal-title {
+  width: 85%;
+  color: #fff;
+  font-family: "Delius", serif;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  align-self: center;
+  justify-content: center;
+}
+
+.u-modal-body {
+  width: 100%;
+  padding: 15px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-grow: 1;
+}
+
+.u-modal-content {
+  width: 85%;
+  min-height: 300px;
+  max-height: 400px;
+  margin-top: 6px;
+
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+
+  padding: 16px 18px;
+  overflow-y: auto;
+
+  color: rgb(72, 21, 94);
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: center;
+  word-wrap: break-word;
+}
+
+.u-modal-name {
+  width: 70%;
+  margin-top: 12px;
+  font-size: 14px;
+  font-style: italic;
+  color: #fff;
+  text-align: right;
+}

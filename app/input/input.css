@@ -1,0 +1,107 @@
+.input-background {
+  min-height: 100vh;
+  background-image: url("https://cdn.prod.website-files.com/635bd94b8b533d5752353a36/6764b979f188d390f605603a_MirrorXR-Butterfly-Background.jpg");
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.input-form-container {
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 20px;
+  padding: 30px 40px;
+  max-width: 480px;
+  min-width: 250px;
+  width: 100%;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(6px);
+  text-align: center;
+}
+
+.input-title {
+  font-family: "Delius", serif;
+  font-size: 30px;
+  font-weight: 600;
+  color: rgb(72, 21, 94);
+  margin-bottom: 20px;
+}
+
+.input-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.input-text,
+.input-textarea {
+  width: 100%;
+  font-size: 15px;
+  color: rgb(72, 21, 94);
+  background: rgba(237, 220, 34, 0.2);
+  border: 2px solid #8600c0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 0 8px rgba(255, 105, 180, 0.2);
+  outline: none;
+  resize: none;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.input-text:focus,
+.input-textarea:focus {
+  border-color: #ad14ff;
+  box-shadow: 0 0 15px rgba(255, 105, 180, 0.4);
+}
+
+.input-submit {
+  background-color: #852fc3;
+  color: white;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.input-submit:hover {
+  transform: scale(1.05);
+  background-color: #a350df;
+}
+
+.submit-success {
+  margin-top: 10px;
+  color: rgb(72, 21, 94);
+  font-weight: 500;
+  animation: fade-in 0.5s ease-in-out;
+}
+
+.char-count {
+  font-size: 12px;
+  text-align: right;
+  color: #999;
+  margin-top: 4px;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media screen and (max-width: 430px) {
+  .feedback-form-container {
+    padding: 24px;
+  }
+  .feedback-title {
+    font-size: 22px;
+  }
+}
