@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import "./globals.css";
 
 export const metadata = {
@@ -7,7 +8,13 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <Suspense
+          fallback={<div className="p-6 text-gray-500 text-sm">Loading…</div>}
+        >
+          {children}
+        </Suspense>
+      </body>
     </html>
   );
 }
