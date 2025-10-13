@@ -1,6 +1,6 @@
 .u-modal-card {
   min-width: 250px;
-  max-width: 480px;
+  max-width: 400px;
   width: 100%;
   padding: 20px 15px;
   display: flex;
@@ -36,9 +36,8 @@
 .u-modal-title {
   width: 85%;
   color: #fff;
-  font-family: "Delius", serif;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 23px;
+  /* font-weight: 700; */
   text-align: center;
   word-wrap: break-word;
   overflow-wrap: break-word;
@@ -70,7 +69,7 @@
   padding: 16px 18px;
   overflow-y: auto;
 
-  color: rgb(72, 21, 94);
+  color: var(--brand-dark-purple);
   font-size: 15px;
   line-height: 1.45;
   text-align: center;
@@ -82,6 +81,6 @@
   margin-top: 12px;
   font-size: 14px;
   font-style: italic;
-  color: #fff;
+  color: white;
   text-align: right;
 }

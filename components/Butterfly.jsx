@@ -66,7 +66,7 @@ export default function Butterfly({ title, onClick, seed }) {
       aria-label={title}
     >
       <div className="butterfly-inner">
-        <div className="butterfly-title">{title}</div>
+        <h2 className="butterfly-title">{title}</h2>
       </div>
     </div>
   );

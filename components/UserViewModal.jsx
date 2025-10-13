@@ -19,7 +19,7 @@ export default function UserViewModal({ open, onClose, feedback }) {
       <div className="u-modal-content">{feedback?.content}</div>
       {feedback?.name && (
         <div className="u-modal-name">
-          <span>-- </span>
+          <span>--</span>
           {feedback?.name}
         </div>
       )}

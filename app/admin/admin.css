@@ -17,10 +17,10 @@
 }
 
 .admin-header {
-  font-size: 1.5rem;
+  font-size: 1.7rem;
   line-height: 2rem;
-  font-weight: 700;
-  color: #581c87;
+  /* font-weight: 700; */
+  color: var(--brand-primary);
 }
 
 .admin-filters {
@@ -32,27 +32,27 @@
 
 .admin-input {
   border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
+  border-radius: 1rem;
   padding-left: 0.75rem;
   padding-right: 0.75rem;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-  min-width: 220px;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+  min-width: 250px;
 }
 
 .admin-button {
-  padding-left: 0.9rem;
-  padding-right: 0.9rem;
-  padding-top: 0.3rem;
-  padding-bottom: 0.3rem;
-  border-radius: 0.5rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+  border-radius: 1.3rem;
   transition: background-color 0.2s ease;
 }
 
 .admin-table-container {
   overflow: auto;
   border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
+  border-radius: 1rem;
 }
 
 .admin-table {
@@ -64,7 +64,7 @@
 
 .admin-table thead {
   background-color: #f5f3ff;
-  color: #581c87;
+  color: var(--brand-primary);
 }
 
 .admin-table-header {
@@ -81,7 +81,7 @@
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
   font-weight: 600;
-  color: #581c87;
+  color: var(--brand-primary);
 }
 
 .admin-table-cell {
@@ -89,5 +89,14 @@
   padding-right: 0.75rem;
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
-  color: #1f2937;
+  color: var(--brand-dark-purple);
+}
+
+.admin-actions {
+  padding-left: 0.8rem;
+  padding-right: 0.8rem;
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+  border-radius: 1.3rem;
+  transition: background-color 0.2s ease;
 }

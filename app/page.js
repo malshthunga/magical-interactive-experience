@@ -95,17 +95,7 @@ export default function Home() {
             open={open}
             onClose={() => setSelected(null)}
             feedback={selected}
-          >
-            <div className="h-full text-purple-900 text-[15px] leading-6 text-center whitespace-pre-wrap break-words [overflow-wrap:anywhere] [word-break:break-word]">
-              {selected.content}
-              {selected.name && (
-                <div className="mt-3 text-[13px] italic text-purple-900/85">
-                  <span className="font-semibold text-purple-700">From:</span>{" "}
-                  {selected.name}
-                </div>
-              )}
-            </div>
-          </UserViewModal>
+          />
         )}
       </div>
     </main>

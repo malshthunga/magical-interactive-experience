@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+:root {
+  --brand-primary: #5a189a;
+  --brand-accent: #d55d92;
+  --brand-accent2: #c05299;
+  --brand-button: #7b2cbf;
+  --brand-light-purple: #9d4edd;
+  --brand-dark-purple: #3c096c;
+}
+
 /* =========================================================
    Global resets & layout
    ========================================================= */
@@ -13,7 +22,16 @@ body {
 body {
   margin: 0;
   padding: 0;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--brand-font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--brand-font-header);
 }
 
 /* Fullscreen projector background */

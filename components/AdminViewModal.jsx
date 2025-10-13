@@ -1,5 +1,6 @@
 "use client";
 import Modal from "./Modal";
+import "./AdminViewModal.css";
 
 export function formatTs(ts) {
   try {
@@ -17,23 +18,16 @@ export default function AdminViewModal({ open, onClose, feedback }) {
       open={open}
       onClose={onClose}
       title={feedback?.title || "Untitled"}
-      backdropClassName="fixed inset-0 bg-black/55"
-      containerClassName="fixed inset-0 flex items-center justify-center p-4"
-      cardClassName="w-full max-w-2xl bg-white rounded-2xl shadow-2xl"
-      headerClassName="px-5 py-3 bg-purple-600 text-white flex-col rounded-t-2xl"
+      cardClassName="a-modal-card"
+      headerClassName="a-modal-header"
       closeClassName="w-[100%] flex justify-end"
-      closeButtonClassName="rounded-md px-2 py-1 hover:bg-white/15"
-      titleClassName="font-semibold text-lg leading-tight break-words"
-      bodyClassName="p-5 space-y-3 overflow-auto max-h-[70vh]"
+      closeButtonClassName="a-modal-close-button"
+      titleClassName="a-modal-title"
+      bodyClassName="a-modal-body"
     >
-      <div
-        className="text-[15px] leading-6 text-gray-900 whitespace-pre-wrap break-words"
-        style={{ overflowWrap: "anywhere", wordBreak: "break-word" }}
-      >
-        {feedback?.content || ""}
-      </div>
+      <div className="a-modal-content">{feedback?.content || ""}</div>
 
-      <div className="pt-2 text-sm text-gray-600 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
+      <div className="a-modal-info-grid">
         <div>
           <span className="font-medium text-gray-700">Name:</span>{" "}
           {feedback?.name || "Anonymous"}

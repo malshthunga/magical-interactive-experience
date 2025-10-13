@@ -164,18 +164,18 @@ export default function AdminPage() {
         <div className="admin-filters">
           <input
             className="admin-input"
-            placeholder="Event ID (e.g. sxsw-sydney-2025)"
+            placeholder="Event ID"
             value={eventId}
             onChange={(e) => setEventId(e.target.value.trim())}
           />
           <input
             className="admin-input"
-            placeholder="Section ID (e.g. day-1-ai)"
+            placeholder="Section ID"
             value={sectionId}
             onChange={(e) => setSectionId(e.target.value.trim())}
           />
           <button
-            className="admin-button bg-purple-600 text-white hover:bg-purple-700"
+            className="admin-button bg-[#7B2CBF] text-white hover:bg-purple-800"
             onClick={() => {
               /* URL is already synced */
             }}
@@ -200,9 +200,9 @@ export default function AdminPage() {
           <table className="admin-table">
             <thead>
               <tr>
-                <th className="admin-table-header">Title</th>
-                <th className="admin-table-header">Content</th>
-                <th className="admin-table-header">Name</th>
+                <th className="admin-table-header w-[13rem]">Title</th>
+                <th className="admin-table-header w-[15rem]">Content</th>
+                <th className="admin-table-header w-[10rem]">Name</th>
                 <th className="admin-table-header w-[10rem]">
                   Event / Section
                 </th>
@@ -256,34 +256,32 @@ export default function AdminPage() {
                     </div>
                   </td>
 
-                  <td className="px-3 py-2 text-gray-700">
-                    <div className="text-[11px] leading-5">
+                  <td className="admin-table-cell">
+                    <div className="text-[10px] leading-4">
                       <div>
-                        <span className="font-medium">event:</span>{" "}
+                        <span className="font-medium">event: </span>
                         {f.eventId || "-"}
                       </div>
                       <div>
-                        <span className="font-medium">section:</span>{" "}
+                        <span className="font-medium">section: </span>
                         {f.sectionId || "-"}
                       </div>
                     </div>
                   </td>
 
-                  <td className="px-3 py-2 text-gray-600">
-                    {formatTs(f.createdAt)}
-                  </td>
+                  <td className="admin-table-cell">{formatTs(f.createdAt)}</td>
 
                   <td className="px-3 py-2">
                     <div className="flex gap-2">
                       <button
-                        className="admin-button border text-purple-700 border-purple-600 hover:bg-purple-50"
+                        className="admin-actions border text-purple-700 border-purple-600 hover:bg-purple-50"
                         onClick={() => setSelected(f)}
                         title="View full feedback"
                       >
                         View
                       </button>
                       <button
-                        className="admin-button border border-red-600 text-red-700 hover:bg-red-50 disabled:opacity-50"
+                        className="admin-actions border border-red-600 text-red-700 hover:bg-red-50 disabled:opacity-50"
                         disabled={busyId === f.id}
                         onClick={() => handleDelete(f)}
                         title={f._path}
@@ -304,7 +302,6 @@ export default function AdminPage() {
         </p>
       </div>
 
-      {/* View Modal */}
       <AdminViewModal
         open={!!selected}
         onClose={() => setSelected(null)}

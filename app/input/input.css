@@ -10,9 +10,12 @@
 }
 
 .input-form-container {
-  background: rgba(255, 255, 255, 0.75);
-  border-radius: 20px;
-  padding: 30px 40px;
+  background-image: url("https://cdn.prod.website-files.com/635bd94b8b533d5752353a36/6763e094c5a3d12101caf896_MirrorXR-Butterfly-Card.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  border-radius: 25px;
+  padding: 40px;
   max-width: 480px;
   min-width: 250px;
   width: 100%;
@@ -22,10 +25,9 @@
 }
 
 .input-title {
-  font-family: "Delius", serif;
-  font-size: 30px;
+  font-size: 2rem;
   font-weight: 600;
-  color: rgb(72, 21, 94);
+  color: white;
   margin-bottom: 20px;
 }
 
@@ -39,25 +41,23 @@
 .input-textarea {
   width: 100%;
   font-size: 15px;
-  color: rgb(72, 21, 94);
-  background: rgba(237, 220, 34, 0.2);
-  border: 2px solid #8600c0;
+  color: var(--brand-primary);
+  background: white;
   border-radius: 10px;
   padding: 10px 12px;
   box-shadow: 0 0 8px rgba(255, 105, 180, 0.2);
-  outline: none;
   resize: none;
   transition: box-shadow 0.2s, border-color 0.2s;
 }
 
 .input-text:focus,
 .input-textarea:focus {
-  border-color: #ad14ff;
-  box-shadow: 0 0 15px rgba(255, 105, 180, 0.4);
+  outline: 1px solid var(--brand-accent);
+  box-shadow: 2px 3px 15px rgba(255, 105, 180, 0.4);
 }
 
 .input-submit {
-  background-color: #852fc3;
+  background-color: var(--brand-accent);
   color: white;
   font-weight: 600;
   border: none;
@@ -68,14 +68,23 @@
 }
 
 .input-submit:hover {
-  transform: scale(1.05);
-  background-color: #a350df;
+  transform: scale(1.02);
+  background-color: var(--brand-accent2);
+}
+
+.input-error {
+  margin-top: 10px;
+  color: white;
+  font-style: italic;
+  font-weight: 300;
+  animation: fade-in 0.5s ease-in-out;
 }
 
 .submit-success {
   margin-top: 10px;
-  color: rgb(72, 21, 94);
-  font-weight: 500;
+  color: white;
+  font-style: italic;
+  font-weight: 300;
   animation: fade-in 0.5s ease-in-out;
 }
 

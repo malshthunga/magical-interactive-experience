@@ -50,7 +50,7 @@ export default function Modal({
                 ✕
               </button>
             </div>
-            <div className={titleClassName}>{title}</div>
+            <h2 className={titleClassName}>{title}</h2>
           </div>
           <div className={bodyClassName}>{children}</div>
         </div>

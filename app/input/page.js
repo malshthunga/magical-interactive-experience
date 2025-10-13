@@ -4,22 +4,36 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { db } from "@/lib/firebaseClient";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { hasBadWords } from "@/lib/badWordFilter";
 
 export default function InputPage() {
   const searchParams = useSearchParams();
   const eventId = searchParams.get("eventId") || "";
   const sectionId = searchParams.get("sectionId") || "";
+
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [name, setName] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   // Firestore submission handler
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!title.trim() || !content.trim())
-      return alert("Please fill in all fields");
+    setErrorMessage("");
+
+    const newErrors = {};
+    if (!title.trim() || !content.trim()) {
+      setErrorMessage("Please fill in all required fields.");
+      return;
+    }
+    if (hasBadWords(title) || hasBadWords(content) || hasBadWords(name)) {
+      setErrorMessage(
+        "Your feedback contains inappropriate language. Please edit and try again."
+      );
+      return;
+    }
 
     setLoading(true);
     try {
@@ -39,18 +53,19 @@ export default function InputPage() {
         "feedbacks"
       );
       await addDoc(ref, {
-        title,
-        content,
-        name: name || "Anonymous",
+        title: title.trim(),
+        content: content.trim(),
+        name: name.trim() || "Anonymous",
         createdAt: serverTimestamp(),
         eventId,
         sectionId,
       });
+
       setSubmitted(true);
       setTitle("");
       setContent("");
       setName("");
-      setTimeout(() => setSubmitted(false), 3000); // auto-hide message
+      setTimeout(() => setSubmitted(false), 3000);
     } catch (err) {
       console.error("Error submitting feedback:", err);
       alert("Failed to submit feedback.");
@@ -102,6 +117,8 @@ export default function InputPage() {
           <button type="submit" className="input-submit" disabled={loading}>
             {loading ? "Submitting..." : "Send Feedback"}
           </button>
+
+          {errorMessage && <p className="input-error">{errorMessage}</p>}
 
           {submitted && (
             <p className="submit-success">Feedback sent successfully!</p>
