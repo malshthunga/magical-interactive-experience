@@ -1,0 +1,33 @@
+.qr-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  height: 100%;
+}
+
+.qr-title {
+  color: white;
+  font-size: 3rem;
+  margin-bottom: 20px;
+}
+
+.qr-bg {
+  max-width: 600px;
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.724);
+  backdrop-filter: blur(6px);
+  padding: 10%;
+  border-radius: 100%;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.qr-code {
+  max-width: 100%;
+  height: auto;
+}

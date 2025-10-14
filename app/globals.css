@@ -36,6 +36,8 @@ h6 {
 
 /* Fullscreen projector background */
 .background {
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   background-image: url("https://cdn.prod.website-files.com/635bd94b8b533d5752353a36/6764b979f188d390f605603a_MirrorXR-Butterfly-Background.jpg");
   background-size: cover;
