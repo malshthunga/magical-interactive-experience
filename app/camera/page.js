@@ -20,6 +20,7 @@ export default function Camera() {
             width={120}
             height={120}
           />
+          <div className="text-white">Type one word only and press Enter</div>
         </div>
         {/* <h1 className="c-title">How are you doing today?</h1> */}
         <ButterflyInput />

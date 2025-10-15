@@ -68,7 +68,7 @@ export default function ButterflyInput({ content }) {
           <input
             type="text"
             className="butterfly-input"
-            placeholder="Type one word only"
+            placeholder="Click to type..."
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => {

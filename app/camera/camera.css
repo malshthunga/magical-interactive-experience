@@ -10,7 +10,10 @@
   margin-top: 100px;
   margin-bottom: 50px;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  gap: 20px;
 }
 
 .c-logo {
