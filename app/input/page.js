@@ -23,7 +23,6 @@ export default function InputPage() {
     e.preventDefault();
     setErrorMessage("");
 
-    const newErrors = {};
     if (!title.trim() || !content.trim()) {
       setErrorMessage("Please fill in all required fields.");
       return;

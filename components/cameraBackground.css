@@ -1,0 +1,112 @@
+/* Video fills the screen behind everything */
+.camera-wrap {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  background: #000;
+}
+.camera-wrap video {
+  position: absolute;
+  min-width: 100%;
+  min-height: 100%;
+  width: auto;
+  height: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scaleX(-1); /* mirror for selfie by default */
+  object-fit: cover;
+}
+
+/* Content overlay */
+.overlay {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--overlay-bg);
+  backdrop-filter: blur(6px);
+}
+.topbar input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #ffffff40;
+  background: #111a;
+  color: #fff;
+  outline: none;
+}
+.topbar button,
+.topbar select {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #ffffff40;
+  background: #222a;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* Stage where butterfly lives */
+.stage {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Butterfly */
+.butterfly {
+  position: absolute;
+  width: 160px;
+  user-select: none;
+  touch-action: none; /* enables smooth dragging with pointer events */
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+  animation: floaty 6s ease-in-out infinite;
+}
+
+@keyframes floaty {
+  0% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1deg);
+  }
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+}
+
+/* Word label on the butterfly */
+.butterfly-label {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Helper hint bubble */
+.hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 12px;
+  background: var(--overlay-bg);
+  border: 1px solid #ffffff2a;
+  border-radius: 10px;
+  font-size: 13px;
+  backdrop-filter: blur(6px);
+}

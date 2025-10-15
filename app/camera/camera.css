@@ -1,0 +1,30 @@
+.overlay {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.c-logo-container {
+  margin-top: 100px;
+  margin-bottom: 50px;
+  display: flex;
+  justify-content: center;
+}
+
+.c-logo {
+  width: 200px;
+  height: auto;
+  filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.3));
+}
+
+.c-title {
+  margin-top: 100px;
+  margin: 0 10px;
+  font-size: 2.5rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--brand-primary);
+  z-index: 1;
+}

@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { db } from "@/lib/firebaseClient";
 import {
   collection,
+  collectionGroup,
   query,
   orderBy,
   limit,
@@ -84,7 +85,9 @@ export default function Home() {
         {feedbacks.map((f) => (
           <Butterfly
             key={f.id}
-            title={f.title || "Untitled"}
+            title={
+              sectionId === "discovery" ? f.content : f.title || "Untitled"
+            }
             seed={seeds[f.id]}
             onClick={() => setSelected(f)}
           />
