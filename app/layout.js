@@ -22,14 +22,21 @@ const delius = Delius({
   weight: "400",
   variable: "--butterfly-font",
 });
-
+//global title in every browser tab
 export const metadata = {
-  title: "Butterfly Wall",
+  title: "Mirror XR AF 26",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+
+      <head>
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@simonwep/pickr/dist/themes/classic.min.css"/>
+
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"></link>
+      
+      </head>
       <body
         className={`${delius.variable} ${poppins.variable} ${cherryBomb.variable}`}
       >
