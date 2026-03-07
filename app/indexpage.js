@@ -1,8 +1,12 @@
 "use client";
+import {useState} from "react";
+import {useRouter} from "next/navigation";
+import {doc, getDoc} from "firebase/firestore";
+import"./indexpage.css";
 
 import "./landing.css";
 
-export default function Page() {
+export default function IndexPage() {
     return(
     <div data-page ="landing">
         <nav className="nav-header">
