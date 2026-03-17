@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebaseClient";
+import { db } from "./firebaseClient";
+import { validateShowId } from "@/lib/validateShowId";
 import "./indexpage.css"; // your CSS
 
 export default function HomePage() {
@@ -38,7 +39,7 @@ export default function HomePage() {
       const showRef = doc(db, "shows", enteredPin);
       const snap = await getDoc(showRef);
 
-      // ❌ INVALID PIN
+      //INVALID PIN
       if (!snap.exists()) {
         alert("Invalid PIN. Please enter a valid show ID.");
         setPin(["", "", "", ""]);
@@ -48,14 +49,14 @@ export default function HomePage() {
 
       const data = snap.data();
 
-      // ⛔ SHOW INACTIVE
+      // SHOW INACTIVE
       if (data.active !== true) {
         window.location.href =
           "https://www.creartdigitalmedia.com.au/fringe-2026";
         return;
       }
 
-      // ✅ VALID PIN
+      //VALID PIN
       sessionStorage.setItem("showId", enteredPin);
       router.push("/user-id");
 
@@ -70,10 +71,12 @@ export default function HomePage() {
   return (
     <main className="app-shell">
       {/* NAV */}
+      <div className="app-content">
+
       <nav className="nav-header">
         <div className="nav-logo">
           <Image
-            src="/assets/logo/logo.png"
+            src="/assets/logo.png"
             alt="Mirror XR Logo"
             width={120}
             height={40}

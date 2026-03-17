@@ -19,7 +19,7 @@ export default function UserIdPage() {
   const [isButtonDisabled, setIsButtonDisabled] = useState(true);
 
 const showId = typeof window !== "undefined"
-  ? sessionStorage.getItem("showId")
+  ? localStorage.setItem("showId")
   : null;
 
 useEffect(() => {
@@ -28,36 +28,66 @@ useEffect(() => {
   }
 }, [showId]);
 
-if (!showId) return null;
+useEffect(() => {
+    if(!showId) return; 
+    const showRef = doc(db, "shows", showId);
+    const unsubscribe = onSnapshot(showRef, (docSnap) => {
+        if(!docSnap.exists()) return;
 
-  //DEFAULT AVATAR
-  useEffect(() => {
-    const hasRealAvatar = sessionStorage.getItem("realAvatarSelected") === "true";
+        const data = docSnap.data();
 
-    if (!hasRealAvatar) {
-      const defaults = [
-        "/assets/avatars/iPad-IU-Dewdrop.png",
-        "/assets/avatars/iPad-IU-Pebble.png",
-        "/assets/avatars/iPad-IU-Whimsy.png",
-        "/assets/avatars/iPad-IU-Twinkle.png"
-      ];
+        if(data.active === false) {
+            sessionStorage.clear();
+            window.location.href="https://www.creartdigitalmedia.com.au/fringe-2026";
+            return;
+        }
 
-      const random = defaults[Math.floor(Math.random() * defaults.length)];
-      setDefaultAvatar(random);
+        if(data.currentPage === "chat"){
+            router.push("/chat");
+        }
+    }); 
+    return () => unsubscribe();
+}, [showId]);
+useEffect(() => {
+  const hasRealAvatar =
+    sessionStorage.getItem("realAvatarSelected") === "true";
 
-      sessionStorage.setItem("avatar", random);
-      sessionStorage.setItem("isDefaultAvatar", "true");
-    }
+  const savedAvatar = sessionStorage.getItem("avatar");
+  const savedUsername = sessionStorage.getItem("username");
+  const savedBg = sessionStorage.getItem("avatarBgColor");
 
-    const savedUsername = sessionStorage.getItem("username");
-    if (savedUsername) setUsername(savedUsername);
+  // restore avatar
+  if (savedAvatar && hasRealAvatar) {
+    setSelectedAvatar(savedAvatar);
+  }
 
-    const savedBg = sessionStorage.getItem("avatarBgColor");
-    if (savedBg) setBgColor(savedBg);
+  // restore username
+  if (savedUsername) setUsername(savedUsername);
 
-  }, []);
+  // restore color
+  if (savedBg) setBgColor(savedBg);
 
-  // 🎨 COLOR CHANGE
+  // assign default avatar if none
+  if (!hasRealAvatar && !savedAvatar) {
+    const defaults = [
+      "/assets/avatars/iPad-IU-Dewdrop.png",
+      "/assets/avatars/iPad-IU-Pebble.png",
+      "/assets/avatars/iPad-IU-Twinkle.png",
+      "/assets/avatars/iPad-IU-Whimsy.png"
+    ];
+
+    const random =
+      defaults[Math.floor(Math.random() * defaults.length)];
+
+    setDefaultAvatar(random);
+
+    sessionStorage.setItem("avatar", random);
+    sessionStorage.setItem("isDefaultAvatar", "true");
+  }
+}, []);
+ 
+
+  // COLOR CHANGE
   useEffect(() => {
     sessionStorage.setItem("avatarBgColor", bgColor);
   }, [bgColor]);
@@ -130,52 +160,81 @@ if (!showId) return null;
 
       {/* NAV */}
       <nav className="nav-header">
-        <img src="/public/assets/logo/logo.png" className="logo" />
+        <img src="/assets/logo.png" className="logo" />
+    
       </nav>
 
       <div className="app-content">
         <div className="profile-container">
 
-          <h2>Choose Your Avatar</h2>
+          <h2 className="choose-title">Choose Your Avatar</h2>
 
           {/* AVATAR GRID */}
         <div className="avatar-grid">
         {[...Array(20)].map((_, i) => {
             const id = i + 1;
             return (
-            <button key={id} onClick={() => handleAvatarClick(id)}>
-                <img src={`/assets/avatars/${String(id).padStart(2, "0")}.png`} />
-            </button>
+            <div
+            key={id}
+            className={`avatar ${
+                selectedAvatar === `/assets/avatars/${String(id).padStart(2, "0")}.png`
+                ? "selected"
+                : ""
+            }`}
+            onClick={() => handleAvatarClick(id)}
+            >
+            <img
+                src={`/assets/avatars/${String(id).padStart(2, "0")}.png`}
+            />
+            </div>
             );
         })}
         </div>
 
-          {/* COLOR */}
-          <input
+        {/* COLOR PICKER */}
+        <div className="avatar-background">
+        <div className="color-swatch">
+            <input
             type="color"
             value={bgColor}
             onChange={(e) => setBgColor(e.target.value)}
-          />
+            />
+        </div>
+        </div>
 
-          {/* PREVIEW */}
-          <div style={{ background: bgColor }}>
+        {/* BOTTOM BAR */}
+        <div className="bottom-bar">
+
+        {/* AVATAR PREVIEW */}
+        <div
+            className="selected-avatar"
+            style={{ backgroundColor: bgColor }}
+        >
             <img src={selectedAvatar || defaultAvatar} />
-          </div>
+        </div>
 
-          {/* USERNAME */}
-          <input
+        {/* USERNAME */}
+        <input
+            id="usernameInput"
             value={username}
+            placeholder="Choose a Username"
             onChange={(e) => {
-              const clean = e.target.value.replace(/[^a-zA-Z0-9]/g, "");
-              setUsername(clean);
-              sessionStorage.setItem("username", clean);
+            const clean = e.target.value.replace(/[^a-zA-Z0-9]/g, "");
+            setUsername(clean);
+            sessionStorage.setItem("username", clean);
             }}
-          />
+        />
 
-          {/* BUTTON */}
-          <button disabled={isButtonDisabled} onClick={handleSubmit}>
+        {/* BUTTON */}
+        <button
+            className="next-button"
+            disabled={isButtonDisabled}
+            onClick={handleSubmit}
+        >
             Submit
-          </button>
+        </button>
+
+        </div>
 
           {/* OVERLAY */}
           {isWaiting && (
