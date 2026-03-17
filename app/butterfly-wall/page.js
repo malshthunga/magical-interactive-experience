@@ -9,6 +9,7 @@ import {
   orderBy,
   limit,
   onSnapshot,
+  where
 } from "firebase/firestore";
 import Butterfly from "../components/Butterfly";
 import UserViewModal from "@/components/UserViewModal";
@@ -95,7 +96,7 @@ export default function Home() {
 
         {selected && (
           <UserViewModal
-            open={open}
+            open={!!selected}
             onClose={() => setSelected(null)}
             feedback={selected}
           />

@@ -15,7 +15,7 @@
 
         body {
             font-family: "Poppins", sans-serif;
-            background-image: url("./poll/assets/background/Mirror-XR-OBS.png");
+            background-image: url("/assets/Mirror-XR-OBS.png");
             /* background-image: url("./poll/assets/background/chat-bg.jpg"); */
             background-size: cover;
             background-position: center bottom;
