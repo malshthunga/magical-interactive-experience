@@ -18,56 +18,28 @@ export default function UserIdPage() {
   const [isWaiting, setIsWaiting] = useState(false);
   const [isButtonDisabled, setIsButtonDisabled] = useState(true);
 
-  const showId = typeof window !== "undefined" ? sessionStorage.getItem("showId") : null;
+const showId = typeof window !== "undefined"
+  ? sessionStorage.getItem("showId")
+  : null;
 
-  // 🔥 FIRESTORE VALIDATION + REALTIME LISTENER
-  useEffect(() => {
-    if (!showId) {
-      window.location.replace("https://www.creartdigitalmedia.com.au/fringe-2026");
-      return;
-    }
+useEffect(() => {
+  if (!showId) {
+    router.push("/");
+  }
+}, [showId]);
 
-    const showRef = doc(db, "Mirror-XR-AF26-poll-magical-item", showId);
+if (!showId) return null;
 
-    const init = async () => {
-      const snap = await getDoc(showRef);
-
-      if (!snap.exists() || snap.data().active !== true) {
-        sessionStorage.clear();
-        window.location.replace("https://www.creartdigitalmedia.com.au/fringe-2026");
-      }
-    };
-
-    init();
-
-    const unsubscribe = onSnapshot(showRef, (docSnap) => {
-      if (!docSnap.exists()) return;
-
-      const data = docSnap.data();
-
-      if (data.active === false) {
-        sessionStorage.clear();
-        window.location.replace("https://www.creartdigitalmedia.com.au/fringe-2026");
-      }
-
-      if (data.currentPage === "chat") {
-        router.push("/chat"); // ⚠️ adjust if needed
-      }
-    });
-
-    return () => unsubscribe();
-  }, []);
-
-  // 🎲 DEFAULT AVATAR
+  //DEFAULT AVATAR
   useEffect(() => {
     const hasRealAvatar = sessionStorage.getItem("realAvatarSelected") === "true";
 
     if (!hasRealAvatar) {
       const defaults = [
-        "/assets/default-avatars/Dewdrop.png",
-        "/assets/default-avatars/Pebble.png",
-        "/assets/default-avatars/Twinkle.png",
-        "/assets/default-avatars/Whimsy.png"
+        "/assets/avatars/iPad-IU-Dewdrop.png",
+        "/assets/avatars/iPad-IU-Pebble.png",
+        "/assets/avatars/iPad-IU-Whimsy.png",
+        "/assets/avatars/iPad-IU-Twinkle.png"
       ];
 
       const random = defaults[Math.floor(Math.random() * defaults.length)];
@@ -90,7 +62,8 @@ export default function UserIdPage() {
     sessionStorage.setItem("avatarBgColor", bgColor);
   }, [bgColor]);
 
-  // 🔤 USERNAME GENERATION
+  
+  // USERNAME GENERATION
   const adjectives = ["Bouncy","Zippy","Snappy","Wiggly","Sparkly"];
   const nouns = ["Orb","Boost","Zap","Token","Pad"];
 
@@ -102,9 +75,9 @@ export default function UserIdPage() {
     );
   };
 
-  // 🎯 AVATAR CLICK
+  //AVATAR CLICK
   const handleAvatarClick = (id) => {
-    const path = `/assets/${String(id).padStart(2, "0")}.png`;
+    const path = `/assets/avatars/${String(id).padStart(2, "0")}.png`;
 
     setSelectedAvatar(path);
     sessionStorage.setItem("selectedAvatar", path);
@@ -142,7 +115,7 @@ export default function UserIdPage() {
     setIsWaiting(true);
 
     await setDoc(
-      doc(db, "Mirror-XR-AF26-poll-magical-item", showId, "users", userId),
+      doc(db, "shows", showId, "users", userId),
       {
         username: finalUsername,
         avatar: finalAvatar,
@@ -157,7 +130,7 @@ export default function UserIdPage() {
 
       {/* NAV */}
       <nav className="nav-header">
-        <img src="/assets/logo/logo.png" className="logo" />
+        <img src="/public/assets/logo/logo.png" className="logo" />
       </nav>
 
       <div className="app-content">
@@ -166,16 +139,16 @@ export default function UserIdPage() {
           <h2>Choose Your Avatar</h2>
 
           {/* AVATAR GRID */}
-          <div className="avatar-grid">
-            {[...Array(20)].map((_, i) => {
-              const id = i + 1;
-              return (
-                <button key={id} onClick={() => handleAvatarClick(id)}>
-                  <img src={`/assets/${String(id).padStart(2, "0")}.png`} />
-                </button>
-              );
-            })}
-          </div>
+        <div className="avatar-grid">
+        {[...Array(20)].map((_, i) => {
+            const id = i + 1;
+            return (
+            <button key={id} onClick={() => handleAvatarClick(id)}>
+                <img src={`/assets/avatars/${String(id).padStart(2, "0")}.png`} />
+            </button>
+            );
+        })}
+        </div>
 
           {/* COLOR */}
           <input

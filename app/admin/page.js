@@ -11,14 +11,15 @@ import {
   query,
   where,
   limit,
+  updateDoc,
 } from "firebase/firestore";
-import AdminViewModal from "@/components/AdminViewModal";
-import { formatTs } from "@/components/AdminViewModal";
+import AdminViewModal, { formatTs } from "@/components/AdminViewModal";
 import "./admin.css";
 
 export default function AdminPage() {
   const params = useSearchParams();
   const router = useRouter();
+
   const [eventId, setEventId] = useState(params.get("eventId") || "");
   const [sectionId, setSectionId] = useState(params.get("sectionId") || "");
   const [feedbacks, setFeedbacks] = useState([]);
@@ -26,7 +27,7 @@ export default function AdminPage() {
   const [busyId, setBusyId] = useState(null);
   const [selected, setSelected] = useState(null);
 
-  // Sync URL with inputs
+  // Sync URL
   useEffect(() => {
     const qs = new URLSearchParams();
     if (eventId) qs.set("eventId", eventId);
@@ -34,12 +35,12 @@ export default function AdminPage() {
     router.replace(qs.toString() ? `/admin?${qs}` : "/admin");
   }, [eventId, sectionId, router]);
 
-  // Live subscription based on filters
+  // Live subscription
   useEffect(() => {
     setLoading(true);
     let unsub = () => {};
+
     try {
-      // 1) Specific section
       if (eventId && sectionId) {
         const ref = collection(
           db,
@@ -49,115 +50,104 @@ export default function AdminPage() {
           sectionId,
           "feedbacks"
         );
+
         const qy = query(ref, orderBy("createdAt", "desc"));
-        unsub = onSnapshot(
-          qy,
-          (snap) => {
-            setFeedbacks(
-              snap.docs.map((d) => ({
-                id: d.id,
-                ...d.data(),
-                _ref: d.ref,
-                _path: d.ref.path,
-              }))
-            );
-            setLoading(false);
-          },
-          (err) => {
-            console.error("Section subscription error", err);
-            setLoading(false);
-          }
-        );
-      }
-      // 2) Entire event (all sections) via collectionGroup
-      else if (eventId) {
+
+        unsub = onSnapshot(qy, (snap) => {
+          setFeedbacks(
+            snap.docs.map((d) => ({
+              id: d.id,
+              ...d.data(),
+              _ref: d.ref,
+              _path: d.ref.path,
+            }))
+          );
+          setLoading(false);
+        });
+      } else if (eventId) {
         const qy = query(
           collectionGroup(db, "feedbacks"),
           where("eventId", "==", eventId),
           orderBy("createdAt", "desc")
         );
-        unsub = onSnapshot(
-          qy,
-          (snap) => {
-            setFeedbacks(
-              snap.docs.map((d) => ({
-                id: d.id,
-                ...d.data(),
-                _ref: d.ref,
-                _path: d.ref.path,
-              }))
-            );
-            setLoading(false);
-          },
-          (err) => {
-            console.error("Event subscription error", err);
-            setLoading(false);
-          }
-        );
-      }
-      // 3) Fallback: top-level `/feedbacks` (only if you use it)
-      else {
+
+        unsub = onSnapshot(qy, (snap) => {
+          setFeedbacks(
+            snap.docs.map((d) => ({
+              id: d.id,
+              ...d.data(),
+              _ref: d.ref,
+              _path: d.ref.path,
+            }))
+          );
+          setLoading(false);
+        });
+      } else {
         const ref = collection(db, "feedbacks");
         const qy = query(ref, orderBy("createdAt", "desc"), limit(100));
-        unsub = onSnapshot(
-          qy,
-          (snap) => {
-            setFeedbacks(
-              snap.docs.map((d) => ({
-                id: d.id,
-                ...d.data(),
-                _ref: d.ref,
-                _path: d.ref.path,
-              }))
-            );
-            setLoading(false);
-          },
-          (err) => {
-            console.error("Top-level subscription error", err);
-            setLoading(false);
-          }
-        );
+
+        unsub = onSnapshot(qy, (snap) => {
+          setFeedbacks(
+            snap.docs.map((d) => ({
+              id: d.id,
+              ...d.data(),
+              _ref: d.ref,
+              _path: d.ref.path,
+            }))
+          );
+          setLoading(false);
+        });
       }
     } catch (e) {
-      console.error("Subscription setup error", e);
+      console.error("Subscription error", e);
       setLoading(false);
     }
+
     return () => unsub();
   }, [eventId, sectionId]);
 
   // Delete
   const handleDelete = async (row) => {
     if (!row?._ref) return;
-    const ok = window.confirm(
-      `Delete this feedback?\n\nTitle: ${row.title || "Untitled"}\n\nPath: ${
-        row._path
-      }`
-    );
+
+    const ok = window.confirm("Delete this feedback?");
     if (!ok) return;
+
     try {
       setBusyId(row.id);
       await deleteDoc(row._ref);
     } catch (err) {
       console.error("Delete error:", err);
-      alert("Delete failed. See console for details.");
     } finally {
       setBusyId(null);
     }
   };
 
-  // Derived info
+  // Approve
+  const handleApprove = async (row) => {
+    if (!row?._ref) return;
+
+    try {
+      setBusyId(row.id);
+
+      await updateDoc(row._ref, {
+        approved: true,
+      });
+    } catch (err) {
+      console.error("Approve error:", err);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const total = useMemo(() => feedbacks.length, [feedbacks]);
 
   return (
     <main className="admin-background">
       <div className="admin-dashboard">
-        <div className="flex items-center justify-between gap-4 mb-4">
+        <div className="flex justify-between mb-4">
           <h1 className="admin-header">Admin — Feedback Manager</h1>
-          <div className="text-sm text-gray-600">
-            {loading
-              ? "Loading…"
-              : `${total} feedback${total === 1 ? "" : "s"}`}
-          </div>
+          <div>{loading ? "Loading…" : `${total} feedbacks`}</div>
         </div>
 
         {/* Filters */}
@@ -174,25 +164,6 @@ export default function AdminPage() {
             value={sectionId}
             onChange={(e) => setSectionId(e.target.value.trim())}
           />
-          <button
-            className="admin-button bg-[#7B2CBF] text-white hover:bg-purple-800"
-            onClick={() => {
-              /* URL is already synced */
-            }}
-          >
-            Apply
-          </button>
-          {(eventId || sectionId) && (
-            <button
-              className="admin-button border hover:bg-gray-50"
-              onClick={() => {
-                setEventId("");
-                setSectionId("");
-              }}
-            >
-              Clear
-            </button>
-          )}
         </div>
 
         {/* Table */}
@@ -200,23 +171,20 @@ export default function AdminPage() {
           <table className="admin-table">
             <thead>
               <tr>
-                <th className="admin-table-header w-[13rem]">Title</th>
-                <th className="admin-table-header w-[15rem]">Content</th>
-                <th className="admin-table-header w-[10rem]">Name</th>
-                <th className="admin-table-header w-[10rem]">
-                  Event / Section
-                </th>
-                <th className="admin-table-header w-[10rem]">Created</th>
-                <th className="admin-table-header w-[10rem]">Actions</th>
+                <th>Title</th>
+                <th>Content</th>
+                <th>Name</th>
+                <th>Event / Section</th>
+                <th>Created</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
+
             <tbody>
               {loading && (
                 <tr>
-                  <td
-                    colSpan={6}
-                    className="px-3 py-6 text-center text-gray-500"
-                  >
+                  <td colSpan={7} className="text-center py-6">
                     Loading…
                   </td>
                 </tr>
@@ -224,71 +192,50 @@ export default function AdminPage() {
 
               {!loading && feedbacks.length === 0 && (
                 <tr>
-                  <td
-                    colSpan={6}
-                    className="px-3 py-6 text-center text-gray-500"
-                  >
-                    No feedback found for the current filter.
+                  <td colSpan={7} className="text-center py-6">
+                    No feedback found
                   </td>
                 </tr>
               )}
 
               {feedbacks.map((f) => (
-                <tr key={f._path} className="border-t hover:bg-purple-50/40">
-                  {/* Title */}
-                  <td className="admin-table-title">
-                    <div className="overflow-hidden text-ellipsis whitespace-nowrap">
-                      {f.title || "Untitled"}
-                    </div>
+                <tr key={f._path}>
+                  <td>{f.title || "Untitled"}</td>
+                  <td>{f.content}</td>
+                  <td>{f.name || "Anonymous"}</td>
+
+                  <td>
+                    {f.eventId} / {f.sectionId}
                   </td>
 
-                  {/* Content */}
-                  <td className="admin-table-cell">
-                    <div className="overflow-hidden break-words line-clamp-2">
-                      {f.content || ""}
-                    </div>
+                  <td>{formatTs(f.createdAt)}</td>
+
+                  {/* ✅ STATUS */}
+                  <td>
+                    {f.approved ? (
+                      <span className="text-green-600">Approved</span>
+                    ) : (
+                      <span className="text-yellow-600">Pending</span>
+                    )}
                   </td>
 
-                  {/* Name */}
-                  <td className="admin-table-cell">
-                    <div className="overflow-hidden text-ellipsis whitespace-nowrap">
-                      {f.name || "Anonymous"}
-                    </div>
-                  </td>
+                  {/* ✅ ACTIONS */}
+                  <td>
+                    <button onClick={() => setSelected(f)}>View</button>
 
-                  <td className="admin-table-cell">
-                    <div className="text-[10px] leading-4">
-                      <div>
-                        <span className="font-medium">event: </span>
-                        {f.eventId || "-"}
-                      </div>
-                      <div>
-                        <span className="font-medium">section: </span>
-                        {f.sectionId || "-"}
-                      </div>
-                    </div>
-                  </td>
+                    <button
+                      disabled={busyId === f.id}
+                      onClick={() => handleDelete(f)}
+                    >
+                      Delete
+                    </button>
 
-                  <td className="admin-table-cell">{formatTs(f.createdAt)}</td>
-
-                  <td className="px-3 py-2">
-                    <div className="flex gap-2">
-                      <button
-                        className="admin-actions border text-purple-700 border-purple-600 hover:bg-purple-50"
-                        onClick={() => setSelected(f)}
-                        title="View full feedback"
-                      >
-                        View
-                      </button>
-                      <button
-                        className="admin-actions border border-red-600 text-red-700 hover:bg-red-50 disabled:opacity-50"
-                        disabled={busyId === f.id}
-                        onClick={() => handleDelete(f)}
-                        title={f._path}
-                      >
-                        {busyId === f.id ? "Deleting…" : "Delete"}
-                      </button>
-                    </div>
+                    <button
+                      disabled={busyId === f.id || f.approved}
+                      onClick={() => handleApprove(f)}
+                    >
+                      {f.approved ? "Approved" : "Approve"}
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -296,17 +243,12 @@ export default function AdminPage() {
           </table>
         </div>
 
-        <p className="text-xs text-gray-500 mt-3">
-          Tip: filter by <code>eventId</code> only to see all sections; add{" "}
-          <code>sectionId</code> for one section.
-        </p>
+        <AdminViewModal
+          open={!!selected}
+          onClose={() => setSelected(null)}
+          feedback={selected}
+        />
       </div>
-
-      <AdminViewModal
-        open={!!selected}
-        onClose={() => setSelected(null)}
-        feedback={selected}
-      />
     </main>
   );
 }
