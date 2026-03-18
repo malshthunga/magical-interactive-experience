@@ -21,10 +21,10 @@ export default function ChatPage() {
   // initial load
   useEffect(() => {
     const init = async () => {
-      const storedShowId = sessionStorage.setItem("showId");
+      const storedShowId = sessionStorage.getItem("showId");
       const storedUsername = localStorage.getItem("username");
       const storedAvatar = localStorage.getItem("avatar");
-      const stpredColor = localStorage.getItem("avatarBgColor");
+      const storedColor = localStorage.getItem("avatarBgColor");
 
       if (!storedShowId || !storedUsername) {
         router.push("/");
@@ -33,7 +33,7 @@ export default function ChatPage() {
 
       const valid = await validateShowId(storedShowId);
       if (!valid) {
-        localStorage.clear();
+        sessionStorage.clear();
         router.push("/");
         return;
       }
@@ -48,6 +48,7 @@ export default function ChatPage() {
     };
     init();
   },[]);
+
   async function loadBadWords() {
     try{
       const snapshot = await getDocs(collection(db, "bad_words"));
@@ -65,27 +66,28 @@ export default function ChatPage() {
     }
   }
   function listenToShowChanges(showId) {
-  const ref = doc(db, "shows", showId);
+    const ref = doc(db, "shows", showId);
 
-  onSnapshot(ref, (snap) => {
-    if (!snap.exists()) return;
+    onSnapshot(ref, (snap) => {
+      if (!snap.exists()) return;
 
-    const data = snap.data();
+      const data = snap.data();
 
-    if (!data.active) {
-      localStorage.clear();
-      router.push("/");
-      return;
-    }
+      if (!data.active) {
+        localStorage.clear();
+        router.push("/");
+        return;
+      }
 
-    if (data.currentPage === "poll") {
-      router.push("/poll");
-    }
+      const currentPath = window.location.pathname; 
+      if(data.currentPage === "poll" && currentPath !== "/poll"){
+        router.push("/poll");
+      }
 
-    if (data.currentPage === "userid") {
-      router.push("/user-id");
-    }
-  });
+      if (data.currentPage === "userid" && currentPath !== "/user-id"){
+        router.push("/user-id");
+      }
+    });
   }
   function normalizeText(text) {
     return text

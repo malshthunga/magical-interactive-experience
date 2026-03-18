@@ -19,7 +19,7 @@ export default function UserIdPage() {
   const [isButtonDisabled, setIsButtonDisabled] = useState(true);
 
 const showId = typeof window !== "undefined"
-  ? localStorage.setItem("showId")
+  ? localStorage.getItem("showId")
   : null;
 
 useEffect(() => {
