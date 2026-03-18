@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { doc, getDoc } from "firebase/firestore";
-import { db } from "./firebaseClient";
+import { db } from "@/lib/firebaseClient";
 import { validateShowId } from "@/lib/validateShowId";
 import "./indexpage.css"; // your CSS
 
@@ -139,6 +139,7 @@ export default function HomePage() {
           className="page-text"
         />
       </section>
+    </div>
     </main>
   );
 }
