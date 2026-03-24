@@ -1,55 +1,24 @@
 "use client"; 
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import "./poll.css"; 
-
+import { doc, onSnapshot, updateDoc, increment } from "firebase/firestore";
 import { db } from "@/lib/firebasClient"; 
-import {
-  onSnapshot,
-  doc,
-  getDoc,
-  updateDoc,
-  increment,
-  collection,
-  addDoc,
-  Timestamp,
-} from "firebase/firestore";
-
+import { useRouter } from "next/navigation";
+import {POLL_CONFIG} from "@/lib/pollConfig"; 
+import { POLL_TEXT } from "@/lib/pollText";
+import "./poll.css"; 
 
 export default function PollPage() {
     const router = useRouter();
 
     const[showId, setShowId] = useState(null);
     const[userId, setUserId] = useState(null);
-    const[currentPoll, setCurrentPoll] = useState("p1");
-    const[currentPage, setCurrentPage] = useState("poll");
-    const[poll2Winner, setPoll2Winner] = useState(null);
-    const[poll3Winner, setPoll3Winner] = useState(null);
-
-    const[questions, setQuestions] = useState([]);
+    const [currentPoll, setCurrentPoll] = useState("p1");
+    const [selectedSet, setSelectedSet] = useState(null);
+    const [poll1Winner, setPoll1Winner] = useState(null);
+    const [poll2Winner, setPoll2Winner] = useState(null);
+    // const[questions, setQuestions] = useState([]);
     const[hasSubmitted, setHasSubmitted ] = useState(false);
-
-    //question sets 
-    const QUESTION_SETS={
-        Tea: {
-        p2: [
-            "Mira, how is mindfulness not just pretending problems aren’t there?",
-            "Mira, if mindfulness is like having tea...",
-            "Mira, is it okay if being quiet...",
-            "Mira, my thoughts keep looping..."
-        ],
-        p3: {
-            a: ["Q1", "Q2", "Q3", "Q4"],
-            b: ["Q1", "Q2", "Q3", "Q4"],
-            c: ["Q1", "Q2", "Q3", "Q4"],
-            d: ["Q1", "Q2", "Q3", "Q4"],
-        }
-        },
-
-        // KEEP YOUR OTHER SETS (Kintsugi, Jar, Pen)
-    };
-    //initialise user and show
 
     useEffect(() => {
         const storedShowId = localStorage.getItem("showId");
@@ -93,17 +62,6 @@ export default function PollPage() {
                 setPoll2Winner(data.poll2Winner);
                 setPoll3Winner(data.poll3Winner);
 
-                //render questions
-                if(data.currentPoll ==="p2"){
-                    setQuestions(QUESTION_SETS[data.selectedSet]?.p2 || []);
-                }
-                if(data.currentPoll ==="p3"){
-                    setQuestions(QUESTION_SETS[data.selectedSet]?.p3 || []);
-                }
-                if(data.currentPoll ==="p4"){
-                    setQuestions(QUESTION_SETS[data.selectedSet]?.p4 || []);
-                }
-
                 const voted = data.votedUsers?.[data.currentPoll]?.[userId]|| false;
                 setHasSubmitted(voted);
 
@@ -141,13 +99,13 @@ export default function PollPage() {
         {currentPoll === "p1" && (
           <div className="poll-container active">
             <div className="poll-bars">
-              {["a", "b", "c", "d"].map((opt) => (
+              {POLL_CONFIG.p1.options.map((opt) => (
                 <button
-                  key={opt}
+                  key={opt.id}
                   className="poll-option"
-                  onClick={() => handleVote(opt)}
+                  onClick={() => handleVote(opt.id)}
                 >
-                  <img src={`/poll/assets/P1/${opt.toUpperCase()}.png`} />
+                  <img src={opt.img} />
                 </button>
               ))}
             </div>

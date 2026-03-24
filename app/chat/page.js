@@ -1,11 +1,12 @@
 "use client";
 import "./chat.css";
+import "./webapp.css";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { db } from "@/lib/firebaseClient"; 
 import { validateShowId } from "@/lib/validateShowId";
-import { collection,addDoc,getDoc,getDocs,doc,Timestamp,onSnapshot } from "firebase/firestore";
+import { collection,addDoc,getDocs,doc,Timestamp,onSnapshot } from "firebase/firestore";
 
 export default function ChatPage() {
   const router = useRouter();
@@ -20,11 +21,13 @@ export default function ChatPage() {
 
   // initial load
   useEffect(() => {
+    let unsubscribe;
+
     const init = async () => {
       const storedShowId = sessionStorage.getItem("showId");
-      const storedUsername = localStorage.getItem("username");
-      const storedAvatar = localStorage.getItem("avatar");
-      const storedColor = localStorage.getItem("avatarBgColor");
+      const storedUsername = sessionStorage.getItem("username");
+      const storedAvatar = sessionStorage.getItem("avatar");
+      const storedColor = sessionStorage.getItem("avatarBgColor");
 
       if (!storedShowId || !storedUsername) {
         router.push("/");
@@ -43,10 +46,15 @@ export default function ChatPage() {
       setAvatar(storedAvatar);
       setAvatarBgColor(storedColor);
 
-      await loadBadWords(storedShowId);
-      listenToShowChanges(storedShowId);
+      await loadBadWords();
+      unsubscribe = listenToShowChanges(storedShowId);
     };
+
     init();
+
+    return () => {
+      if(unsubscribe) unsubscribe();
+    };
   },[]);
 
   async function loadBadWords() {
@@ -68,18 +76,19 @@ export default function ChatPage() {
   function listenToShowChanges(showId) {
     const ref = doc(db, "shows", showId);
 
-    onSnapshot(ref, (snap) => {
+    const unsubscribe = onSnapshot(ref, (snap) => {
       if (!snap.exists()) return;
 
       const data = snap.data();
 
       if (!data.active) {
-        localStorage.clear();
+        sessionStorage.clear();
         router.push("/");
         return;
       }
 
       const currentPath = window.location.pathname; 
+
       if(data.currentPage === "poll" && currentPath !== "/poll"){
         router.push("/poll");
       }
@@ -87,7 +96,12 @@ export default function ChatPage() {
       if (data.currentPage === "userid" && currentPath !== "/user-id"){
         router.push("/user-id");
       }
+
+      if (data.currentPage ==="chat" && currentPath !== "/chat" ){
+        router.push("/chat");
+      }
     });
+    return unsubscribe;
   }
   function normalizeText(text) {
     return text
@@ -104,6 +118,8 @@ export default function ChatPage() {
   }
 
   function containsHarmfulContent(text) {
+    if (!text) return false;
+    
     const normalized = normalizeText(text);
 
     for (let word of bannedWords) {
@@ -191,7 +207,7 @@ export default function ChatPage() {
             className="avatar-wrapper"
             style={{ backgroundColor: avatarBgColor }}
           >
-            <img src={avatar} alt="avatar" />
+            <img src={avatar || "/assets/avatar/default.png"} alt="avatar" />
           </div>
           <span>{username}</span>
         </div>

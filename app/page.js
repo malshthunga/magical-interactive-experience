@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebaseClient";
 import { validateShowId } from "@/lib/validateShowId";
-import "./indexpage.css"; // your CSS
+import "./globals.css";
 
 export default function HomePage() {
   const router = useRouter();

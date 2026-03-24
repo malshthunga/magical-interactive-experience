@@ -1,254 +1,330 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+
+import { useState, useEffect } from "react";
 import { db } from "@/lib/firebaseClient";
 import {
-  collection,
-  collectionGroup,
-  deleteDoc,
+  doc,
+  setDoc,
   onSnapshot,
-  orderBy,
+  updateDoc,
+  getDoc,
+  collection,
   query,
   where,
-  limit,
-  updateDoc,
+  getDocs,
+  deleteDoc
 } from "firebase/firestore";
-import AdminViewModal, { formatTs } from "@/components/AdminViewModal";
+import { POLL_CONFIG } from "@/lib/pollConfig";
 import "./admin.css";
 
 export default function AdminPage() {
-  const params = useSearchParams();
-  const router = useRouter();
 
-  const [eventId, setEventId] = useState(params.get("eventId") || "");
-  const [sectionId, setSectionId] = useState(params.get("sectionId") || "");
-  const [feedbacks, setFeedbacks] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState(null);
-  const [selected, setSelected] = useState(null);
+  const COLLECTION_NAME = "events";
 
-  // Sync URL
+  const [showId, setShowId] = useState("");
+  const [audienceSize, setAudienceSize] = useState("");
+  const [currentShowId, setCurrentShowId] = useState(null);
+
+  const [counts, setCounts] = useState({});
+  const [currentPoll, setCurrentPoll] = useState("p1");
+  const [currentPage, setCurrentPage] = useState("userid");
+  const [projection, setProjection] = useState(false);
+  const [selectedSet, setSelectedSet] = useState(null);
+  const [poll2Winner, setPoll2Winner] = useState(null);
+  const [poll3Winner, setPoll3Winner] = useState(null);
+
+  const ITEM_TO_SET = {
+    a: "Tea",
+    b: "Kintsugi",
+    c: "Jar",
+    d: "Pen"
+  };
+
+  // load show
+  const loadShow = async () => {
+    if (!showId || !audienceSize) {
+      alert("Enter show ID + audience size");
+      return;
+    }
+
+    const showRef = doc(db, COLLECTION_NAME, showId);
+
+    await setDoc(showRef, {
+      currentPoll: "p1",
+      currentPage: "userid",
+      audienceSize: parseInt(audienceSize)
+    }, { merge: true });
+
+    setCurrentShowId(showId);
+  };
+
+  // real time
   useEffect(() => {
-    const qs = new URLSearchParams();
-    if (eventId) qs.set("eventId", eventId);
-    if (sectionId) qs.set("sectionId", sectionId);
-    router.replace(qs.toString() ? `/admin?${qs}` : "/admin");
-  }, [eventId, sectionId, router]);
+    if (!currentShowId) return;
 
-  // Live subscription
-  useEffect(() => {
-    setLoading(true);
-    let unsub = () => {};
+    const showRef = doc(db, COLLECTION_NAME, currentShowId);
 
-    try {
-      if (eventId && sectionId) {
-        const ref = collection(
-          db,
-          "events",
-          eventId,
-          "sections",
-          sectionId,
-          "feedbacks"
-        );
+    const unsubscribe = onSnapshot(showRef, (snapshot) => {
+      const data = snapshot.data();
+      if (!data) return;
 
-        const qy = query(ref, orderBy("createdAt", "desc"));
+      setCounts(data.counts || {});
+      setCurrentPoll(data.currentPoll);
+      setCurrentPage(data.currentPage);
+      setSelectedSet(data.selectedSet);
+      setPoll2Winner(data.poll2Winner);
+      setPoll3Winner(data.poll3Winner);
+    });
 
-        unsub = onSnapshot(qy, (snap) => {
-          setFeedbacks(
-            snap.docs.map((d) => ({
-              id: d.id,
-              ...d.data(),
-              _ref: d.ref,
-              _path: d.ref.path,
-            }))
-          );
-          setLoading(false);
-        });
-      } else if (eventId) {
-        const qy = query(
-          collectionGroup(db, "feedbacks"),
-          where("eventId", "==", eventId),
-          orderBy("createdAt", "desc")
-        );
+    return () => unsubscribe();
+  }, [currentShowId]);
 
-        unsub = onSnapshot(qy, (snap) => {
-          setFeedbacks(
-            snap.docs.map((d) => ({
-              id: d.id,
-              ...d.data(),
-              _ref: d.ref,
-              _path: d.ref.path,
-            }))
-          );
-          setLoading(false);
-        });
-      } else {
-        const ref = collection(db, "feedbacks");
-        const qy = query(ref, orderBy("createdAt", "desc"), limit(100));
+  // reset
+  const resetShow = async () => {
+    if (!currentShowId) return;
 
-        unsub = onSnapshot(qy, (snap) => {
-          setFeedbacks(
-            snap.docs.map((d) => ({
-              id: d.id,
-              ...d.data(),
-              _ref: d.ref,
-              _path: d.ref.path,
-            }))
-          );
-          setLoading(false);
-        });
+    const showRef = doc(db, COLLECTION_NAME, currentShowId);
+
+    await setDoc(showRef, {
+      currentPoll: "p1",
+      currentPage: "userid",
+      counts: {},
+      votedUsers: {},
+      selectedSet: null,
+      poll1Winner: null,
+      poll2Winner: null,
+      poll3Winner: null
+    }, { merge: true });
+
+    const chatQuery = query(
+      collection(db, "chat_message_collection"),
+      where("showId", "==", currentShowId)
+    );
+
+    const snapshot = await getDocs(chatQuery);
+    snapshot.forEach(async (docSnap) => {
+      await deleteDoc(docSnap.ref);
+    });
+
+    alert("Show reset");
+  };
+
+  // navigation
+  const updatePage = async (page, poll = null) => {
+    if (!currentShowId) return;
+
+    const showRef = doc(db, COLLECTION_NAME, currentShowId);
+
+    const updateData = { currentPage: page };
+    if (poll) updateData.currentPoll = poll;
+
+    await updateDoc(showRef, updateData);
+  };
+
+  // advance story
+  const advanceStory = async () => {
+    if (!currentShowId) return;
+
+    const showRef = doc(db, COLLECTION_NAME, currentShowId);
+    const snapshot = await getDoc(showRef);
+    const data = snapshot.data();
+
+    if (!data) return;
+
+    const currentPoll = data.currentPoll;
+    const pollCounts = data.counts?.[currentPoll] || {};
+
+    const options = ["a","b","c","d"];
+
+    let max = -1;
+    let winners = [];
+
+    options.forEach(opt => {
+      const value = pollCounts[opt] || 0;
+      if (value > max) {
+        max = value;
+        winners = [opt];
+      } else if (value === max) {
+        winners.push(opt);
       }
-    } catch (e) {
-      console.error("Subscription error", e);
-      setLoading(false);
+    });
+
+    const winningOption =
+      winners.length === 0
+        ? options[Math.floor(Math.random() * options.length)]
+        : winners[Math.floor(Math.random() * winners.length)];
+
+    let nextPoll;
+    let updateData = {};
+
+    if (currentPoll === "p1") {
+      nextPoll = "p2";
+      updateData = {
+        currentPoll: nextPoll,
+        selectedSet: ITEM_TO_SET[winningOption],
+        poll1Winner: winningOption
+      };
+    } else if (currentPoll === "p2") {
+      nextPoll = "p3";
+      updateData = {
+        currentPoll: nextPoll,
+        poll2Winner: winningOption
+      };
+    } else if (currentPoll === "p3") {
+      nextPoll = "p4";
+      updateData = {
+        currentPoll: nextPoll,
+        poll3Winner: winningOption
+      };
+    } else {
+      nextPoll = "p2";
+      updateData = { currentPoll: nextPoll };
     }
 
-    return () => unsub();
-  }, [eventId, sectionId]);
+    updateData[`counts.${nextPoll}`] = { a:0,b:0,c:0,d:0 };
 
-  // Delete
-  const handleDelete = async (row) => {
-    if (!row?._ref) return;
-
-    const ok = window.confirm("Delete this feedback?");
-    if (!ok) return;
-
-    try {
-      setBusyId(row.id);
-      await deleteDoc(row._ref);
-    } catch (err) {
-      console.error("Delete error:", err);
-    } finally {
-      setBusyId(null);
-    }
+    await updateDoc(showRef, updateData);
   };
+  const getPollOptions = () => {
+    if (!currentPoll) return [];
 
-  // Approve
-  const handleApprove = async (row) => {
-    if (!row?._ref) return;
-
-    try {
-      setBusyId(row.id);
-
-      await updateDoc(row._ref, {
-        approved: true,
-      });
-    } catch (err) {
-      console.error("Approve error:", err);
-    } finally {
-      setBusyId(null);
+    // P1
+    if (currentPoll === "p1") {
+      return POLL_CONFIG.p1.options;
     }
+
+    // P2 (depends on selectedSet)
+    if (currentPoll === "p2") {
+      return POLL_CONFIG.p2[selectedSet]?.options || [];
+    }
+
+    // P3 (depends on poll2Winner)
+    if (currentPoll === "p3") {
+      return POLL_CONFIG.p3[poll2Winner] || [];
+    }
+
+    // P4 (depends on poll3Winner)
+    if (currentPoll === "p4") {
+      return POLL_CONFIG.p4[poll3Winner] || [];
+    }
+
+    return [];
   };
-
-  const total = useMemo(() => feedbacks.length, [feedbacks]);
-
+  // UI
   return (
-    <main className="admin-background">
-      <div className="admin-dashboard">
-        <div className="flex justify-between mb-4">
-          <h1 className="admin-header">Admin — Feedback Manager</h1>
-          <div>{loading ? "Loading…" : `${total} feedbacks`}</div>
+    <div className={projection ? "projection-mode" : ""}>
+
+      <button className="exit-btn" onClick={() => setProjection(false)}>
+        Exit Projection
+      </button>
+
+      <div id="adminControls">
+
+        <div className="admin-topbar">
+
+          <img src="/assets/logo.png" className="logo" />
+
+          <div className="show-controls">
+            <input
+              type="number"
+              placeholder="Audience Size"
+              value={audienceSize}
+              onChange={(e) => setAudienceSize(e.target.value)}
+            />
+
+            <input
+              type="text"
+              placeholder="Enter Show ID"
+              value={showId}
+              onChange={(e) => setShowId(e.target.value)}
+            />
+
+            <button onClick={loadShow}>Load Show</button>
+            <button onClick={resetShow}>Reset</button>
+          </div>
+
         </div>
 
-        {/* Filters */}
-        <div className="admin-filters">
-          <input
-            className="admin-input"
-            placeholder="Event ID"
-            value={eventId}
-            onChange={(e) => setEventId(e.target.value.trim())}
-          />
-          <input
-            className="admin-input"
-            placeholder="Section ID"
-            value={sectionId}
-            onChange={(e) => setSectionId(e.target.value.trim())}
-          />
-        </div>
+        {/* NAV */}
+        <nav className="program-nav">
+          <ul className="program-menu">
 
-        {/* Table */}
-        <div className="admin-table-container">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Title</th>
-                <th>Content</th>
-                <th>Name</th>
-                <th>Event / Section</th>
-                <th>Created</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
+            <li className="dropdown">
+              <a href="#">Fringe</a>
 
-            <tbody>
-              {loading && (
-                <tr>
-                  <td colSpan={7} className="text-center py-6">
-                    Loading…
-                  </td>
-                </tr>
-              )}
+              <ul className="dropdown-content">
 
-              {!loading && feedbacks.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="text-center py-6">
-                    No feedback found
-                  </td>
-                </tr>
-              )}
+                <li><button onClick={() => updatePage("userid")}>User Setup</button></li>
+                <li><button onClick={() => updatePage("chat")}>Chat</button></li>
+                <li><button onClick={() => updatePage("poll","p1")}>Poll</button></li>
 
-              {feedbacks.map((f) => (
-                <tr key={f._path}>
-                  <td>{f.title || "Untitled"}</td>
-                  <td>{f.content}</td>
-                  <td>{f.name || "Anonymous"}</td>
+                <li><button onClick={() => setProjection(true)}>Projector</button></li>
 
-                  <td>
-                    {f.eventId} / {f.sectionId}
-                  </td>
+                <li><hr /></li>
 
-                  <td>{formatTs(f.createdAt)}</td>
+                <li><button onClick={() => updatePage("poll","p1")}>Back P1</button></li>
+                <li><button onClick={() => updatePage("poll","p2")}>Back P2</button></li>
+                <li><button onClick={() => updatePage("poll","p3")}>Back P3</button></li>
 
-                  {/* ✅ STATUS */}
-                  <td>
-                    {f.approved ? (
-                      <span className="text-green-600">Approved</span>
-                    ) : (
-                      <span className="text-yellow-600">Pending</span>
-                    )}
-                  </td>
+                <li><button onClick={advanceStory}>Advance Story</button></li>
 
-                  {/* ✅ ACTIONS */}
-                  <td>
-                    <button onClick={() => setSelected(f)}>View</button>
+              </ul>
+            </li>
 
-                    <button
-                      disabled={busyId === f.id}
-                      onClick={() => handleDelete(f)}
-                    >
-                      Delete
-                    </button>
-
-                    <button
-                      disabled={busyId === f.id || f.approved}
-                      onClick={() => handleApprove(f)}
-                    >
-                      {f.approved ? "Approved" : "Approve"}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <AdminViewModal
-          open={!!selected}
-          onClose={() => setSelected(null)}
-          feedback={selected}
-        />
+          </ul>
+        </nav>
       </div>
-    </main>
+
+      {/* POLL UI */}
+      <div id="main-container">
+
+        {currentPage === "poll" && (
+          <div className="poll-container">
+
+            <h2>Poll {currentPoll}</h2>
+
+            const options = getPollOptions();
+
+            {options.map((opt) => {
+              const value = counts?.[currentPoll]?.[opt.id] || 0;
+
+              const total = Object.values(counts?.[currentPoll] || {})
+                .reduce((a, b) => a + b, 0);
+
+              const percent = total ? (value / total) * 100 : 0;
+
+              return (
+                <div key={opt.id} className="option-row">
+
+                  <div
+                    className="bar-fill"
+                    style={{ width: `${percent}%` }}
+                  />
+
+                  <div className="option-content">
+
+                    {/* IMAGE (ONLY P1 HAS IT) */}
+                    {opt.img && (
+                      <img src={opt.img} className="item-img" />
+                    )}
+
+                    {/* TEXT / LABEL */}
+                    <span>{opt.label || opt.text}</span>
+
+                    {/* COUNT */}
+                    <span className="vote-count">{value}</span>
+
+                  </div>
+
+                </div>
+              );
+            })}
+
+          </div>
+        )}
+
+      </div>
+
+    </div>
   );
 }

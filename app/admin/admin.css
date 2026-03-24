@@ -1,0 +1,278 @@
+/* RESET */
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  min-height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+  font-family: "Poppins", sans-serif;
+}
+
+/* BACKGROUND */
+body {
+  background: url("/assets/Mirror-XR-OBS.png");
+  background-size: cover;
+  background-position: center;
+  color: white;
+}
+
+/* LOGO */
+.logo {
+  height: 40px;
+  
+}
+
+/* BUTTONS */
+button {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+/*ADMIN LAYOUT*/
+
+#adminControls {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 30px;
+}
+
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 40px;
+  gap: 20px;
+}
+
+/* INPUTS */
+.show-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.show-controls input {
+  padding: 8px;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  background: rgba(255,255,255,0.9);
+  color: black;
+}
+
+/*NAVIGATION*/
+.admin-topbar > * {
+  white-space: nowrap;
+}
+.program-nav {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.program-menu {
+  list-style: none;
+  display: flex;
+  gap: 20px;
+}
+
+.program-menu li {
+  position: relative;
+}
+
+.program-menu a {
+  text-decoration: none;
+  color: white;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  transition: 0.2s ease;
+}
+
+.program-menu a:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+/* DROPDOWN */
+.dropdown-content {
+  display: none;
+  position: absolute;
+  top: 110%;
+  left: 0;
+  min-width: 240px;
+
+  background: rgba(0,0,0,0.9);
+  backdrop-filter: blur(12px);
+
+  border-radius: 14px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+  z-index: 5000;
+}
+
+.dropdown:hover .dropdown-content {
+  display: block;
+}
+
+.dropdown-content li {
+  list-style: none;
+}
+
+.dropdown-content button,
+.dropdown-content a {
+  width: 100%;
+  padding: 12px 16px;
+  background: none;
+  border: none;
+  color: white;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.dropdown-content button:hover,
+.dropdown-content a:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+.dropdown-content hr {
+  border: none;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  margin: 8px 0;
+}
+
+/*POLL DISPLAY*/
+
+#main-container {
+  max-width: 900px;
+  margin: 60px auto;
+  text-align: center;
+}
+
+.poll-container h2 {
+  font-size: 52px;
+  margin-bottom: 40px;
+}
+
+/* OPTION CARD */
+.option-row {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 30px;
+  border-radius: 20px;
+  margin-bottom: 25px;
+
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.2);
+
+  transition: transform 0.2s ease;
+}
+
+.option-row:hover {
+  transform: scale(1.03);
+}
+
+/* ANIMATED BAR */
+.bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0%;
+  border-radius: 20px;
+
+  background: linear-gradient(
+    90deg,
+    rgba(255, 0, 200, 0.6),
+    rgba(0, 200, 255, 0.6)
+  );
+
+  box-shadow: 0 0 20px rgba(255, 0, 200, 0.5);
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.option-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.item-img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
+.vote-count {
+  font-size: 34px;
+  font-weight: bold;
+}
+
+/* PROJECTION MODE (React-friendly)*/
+
+
+.projection-mode #adminControls {
+  display: none;
+}
+
+.projection-mode .vote-count {
+  display: none;
+}
+
+.projection-mode {
+  background: black;
+}
+
+.projection-mode #main-container {
+  max-width: 1200px;
+  margin: 80px auto;
+}
+
+.projection-mode h2 {
+  font-size: 72px;
+}
+
+.projection-mode .option-row {
+  background: rgba(0,0,0,0.6);
+  border: 2px solid white;
+}
+
+.projection-mode .bar-fill {
+  background: linear-gradient(90deg, #00ff88, #00ccff);
+}
+
+/* EXIT BUTTON */
+.exit-btn {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 10px 20px;
+  font-size: 18px;
+  z-index: 9999;
+}
+
+:not(.projection-mode) .exit-btn {
+  display: none;
+}

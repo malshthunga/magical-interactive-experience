@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import "./chat-display.css";
+import "./webapp.css";
 
 import { db } from "@/lib/firebaseClient";
 import {
