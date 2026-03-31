@@ -1,143 +1,176 @@
 "use client"; 
 
-import { useEffect, useState } from "react";
-import { doc, onSnapshot, updateDoc, increment } from "firebase/firestore";
-import { db } from "@/lib/firebasClient"; 
+import { use, useEffect, useState } from "react"; 
+import { doc, onSnapshot, updateDoc, increment, addDoc, collection, Timestamp } from "firebase/firestore"; 
+import { db } from "@/lib/firebaseClient"; 
 import { useRouter } from "next/navigation";
-import {POLL_CONFIG} from "@/lib/pollConfig"; 
-import { POLL_TEXT } from "@/lib/pollText";
-import "./poll.css"; 
+import { POLL_CONFIG } from "@/lib/pollConfig"; 
+import "./poll.css";
 
 export default function PollPage() {
-    const router = useRouter();
+  const router = useRouter();
+  const [showId, setShowId] = useState(null);
+  const [userId, setUserId] = useState(null);
+  const [currentPoll, setCurentPoll] = useState(null); 
+  const [selectedSet, setSelectedSet] = useState(null); 
+  const [poll2Winner, setPoll2Winner] = useState(null); 
 
-    const[showId, setShowId] = useState(null);
-    const[userId, setUserId] = useState(null);
-    const [currentPoll, setCurrentPoll] = useState("p1");
-    const [selectedSet, setSelectedSet] = useState(null);
-    const [poll1Winner, setPoll1Winner] = useState(null);
-    const [poll2Winner, setPoll2Winner] = useState(null);
-    // const[questions, setQuestions] = useState([]);
-    const[hasSubmitted, setHasSubmitted ] = useState(false);
+  const [options, setOptions] = useState([]);
+  const [hasSubmitted, setHasSubmitted] = useState(false);
 
-    useEffect(() => {
-        const storedShowId = localStorage.getItem("showId");
-        let storedUserId = localStorage.getItem("userId");
-        if(!storedShowId) {
-            router.push("/");
-            return;
-        }
 
-        if(!storedUserId) {
-            storedUserId = crypto.randomUUID();
-            localStorage.setItem("userId", storedUserId);
-        }
+  useEffect(() => {
+    const storedShowId = localStorage.getItem("showId"); 
+    let storedUserId = localStorage.getItem("userId"); 
 
-        setShowId(storedShowId);
-        setUserId(storedUserId);
-        }, []);
+    if(!storedShowId) {
+      router.push("/");
+      return;
+    }
 
-        //firestore listener
-        useEffect(() => {
-            const showRef = doc(db, "shows", showId);
+    if (!storedUserId) {
+      storedUserId = crypto.randomUUID();
+      localStorage.setItem("userId", storedUserId);
+    }
 
-            const unsub = onSnapshot(showRef, (snap) => {
-                const data = snap.data();
-                if(!data) return;
+    storedShowId(storedShowId); 
+    storedUserId(storedUserId);
+  }, []);
 
-                if(data.active === false){
-                    localStorage.clear();
-                    router.push("/");
-                    return; 
-                }
+  //----FIRESTORE LISTENER ----//
+  useEffect(() => {
+    if (!showId || !userId) return; 
+    
+    const showRef = doc(db, "shows", showId); 
+    const unsub = onSnapshot(showRef, (snap) => {
+      const data = snap.data();
+      if (!data) return; 
 
-                if(data.currentPage === "chat") router.push("/chat");
-                if(data.currentPage === "userid") router.push("/user-id");
-                if(data.currentPage === "fringe") window.location.href = "https://www.creartdigitalmedia.com.au/fringe-2026";
+      //navigation control 
+      if (data.active === false) {
+        localStorage.clear(); 
+        router.push("/");
+        return;
+      }
 
-                setCurrentPoll(data.currentPoll);
-                setCurrentPage(data.currentPage);
+      if (data.currentPage === "chat") router.push("/chat"); 
+      if (data.currentPage === "userid") router.push("/user-id");
+      if (data.currentPage === "fringe") window.location.href = "https://www.creartdigitalmedia.com.au/fringe-2026";
 
-                setSelectedSet(data.selectedSet);
-                setPoll2Winner(data.poll2Winner);
-                setPoll3Winner(data.poll3Winner);
+      //state updates
+      setCurrentPoll(data.currentPoll); 
+      setSelectedSet(data.selectedSet);
+      setPoll2Winner(data.poll2Winner); 
 
-                const voted = data.votedUsers?.[data.currentPoll]?.[userId]|| false;
-                setHasSubmitted(voted);
+      const voted = data.votedUsers?.[data.currentPoll]?.[userId] || false; 
 
-            }); 
-            return() => unsub();
+      setHasSubmitted(voted);
+      // poll logic 
 
-        }, [showId, userId]);
+      if (data.currentPoll === "p1") {
+        setOptions(POLL_CONFIG.p1.options);
+      }
 
-        //vote
-        const handleVote = async (option) => {
-            if (hasSubmitted) return; 
-            setHasSubmitted(true);
+      if (data.currentPoll === "p2" && data.selectedSet) {
+        setOptions( POLL_CONFIG.p2[data.selectedSet]?.options || []
+        );
+      }
 
-            const showRef = doc(db, "shows", showId); 
+      if (data.currentPoll === "p3" && data.poll2Winner) {
+        const key = data.selectedSet + data.poll2Winner; // A + a = A1
+        setOptions(POLL_CONFIG.p3[key] || []);
+      }
 
-            await updateDoc(showRef, {
-                [`counts.${currentPoll}.${option}`]: increment(1),
-                [`votedUsers.${currentPoll}.${userId}`]: true,
-            });
-        };
+      // P4 depends ONLY on p1
+      if (data.currentPoll === "p4" && data.selectedSet) {
+        const key = data.selectedSet; // A
+        setOptions(POLL_CONFIG.p4[key] || []);
+      }
+    });
 
-        //emoji
-        const sendEmoji = async (emoji) => {
-            await addDoc(collection(db, "emoji"), {
-                showId, emoji, timestamp: Timestamp.now(), pageType:"poll"
-            });
-        };
+    return () => unsub();
+  }, [showId, userId]);
+  //vote 
+  const handleVote = async (optionId) => {
+    if (hasSubmitted) return; 
 
-        //render
-        return ( 
+    setHasSubmitted(true); 
+    const showRef = doc(db, "shows", showId); 
+
+    await updateDoc(showRef, {
+      [`counts.${currentPoll}.${optionId}`]: increment(1),
+      [`votedUsers.${currentPoll}.${userId}`]: true
+    });
+  };
+
+  ///emoji
+  const sendEmoji = async (emoji) => {
+    await addDoc(collection(db, "emoji"), {
+      showId,
+      emoji,
+      timestamp: Timestamp.now(),
+      pageType: "poll"
+    });
+  };
+
+
+  //UI
+  return (
     <main className="app-shell">
       <div className="app-content">
 
-        {/* POLL 1 */}
+        {/* -------- P1 -------- */}
         {currentPoll === "p1" && (
           <div className="poll-container active">
             <div className="poll-bars">
-              {POLL_CONFIG.p1.options.map((opt) => (
+              {options.map((opt) => (
                 <button
                   key={opt.id}
                   className="poll-option"
                   onClick={() => handleVote(opt.id)}
                 >
-                  <img src={opt.img} />
+                  <img src={opt.img} alt={opt.label} />
                 </button>
               ))}
             </div>
           </div>
         )}
 
-        {/* POLL 2-4 */}
+        {/* -------- P2 / P3 / P4 -------- */}
         {["p2", "p3", "p4"].includes(currentPoll) && (
           <div className="poll-container active">
             <div className="options-container">
-              {["a", "b", "c", "d"].map((opt, i) => (
+
+              {options.map((opt) => (
                 <div
-                  key={opt}
+                  key={opt.id}
                   className="poll-option"
-                  onClick={() => handleVote(opt)}
+                  onClick={() => handleVote(opt.id)}
                 >
-                  <img
-                    src={`/poll/assets/P2/${opt.toUpperCase()}1.png`}
-                    className="poll-avatar"
-                  />
+
+                  {/* Avatar (optional) */}
+                  {opt.key && (
+                    <img
+                      src={`/assets/P2/${opt.key}.png`}
+                      className="poll-avatar"
+                    />
+                  )}
+
+                  {/* Text */}
                   <div className="option-text">
-                    {questions[i]}
+                    {opt.text || opt.label || ""}
                   </div>
+
                 </div>
               ))}
+
             </div>
           </div>
         )}
 
-        {/* EMOJI */}
+        {/* -------- EMOJI BAR -------- */}
         <div className="emoji-container">
-          {["😄","😭","☺️","😕","🥰"].map((e) => (
+          {["😄", "😭", "☺️", "😕", "🥰"].map((e) => (
             <button key={e} onClick={() => sendEmoji(e)}>
               {e}
             </button>
@@ -147,4 +180,5 @@ export default function PollPage() {
       </div>
     </main>
   );
-}
+} 
+

@@ -3,14 +3,26 @@
   --nav-height: 72px;
 }
 
-body {
+*{
+  padding: 0;
+  margin:0; 
+  box-sizing: border-box;
+}
+html, body {
+  min-height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+
+/* body {
   font-family: "Poppins", sans-serif;
-  background-image: url("/assets/background/Mirror-XR-OBS.png");
+  background-image: url("/public/assets/Mirror-XR-OBS.png");
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;
   overscroll-behavior: none;
-}
+} */
 
 /*navgiation*/
 
@@ -102,6 +114,15 @@ nav{
   display: flex;
   justify-content: center;
 }
+.chat-container {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    width: 100vw;
+    height: 100vh;
+    background: #00FF00;
+}
+
 .chat-messages {
   width: 100%;
   max-width: 480px;
@@ -114,26 +135,25 @@ nav{
   padding: 10px 0;
 }
 
-.user-message {
+/* .user-message {
   width: 220px;
   height: 95px;
   position: relative;
-  background-image: url("/assets/poll-components/text-box.png");
+  background-image: url("/public/assets/text-box.png");
   background-size: 100% 100%;
   background-repeat: no-repeat;
   padding: 12px;
   align-self: center;
-}
+} */
 
 .message-box {
   position: relative;
-  width: 100%;
-  max-width: 600px;
-  aspect-ratio: 1.6 / 1;
-  background-image: url("/assets/poll-components/text-box.png");
-  
+  width: clamp(280px, 40vw, 420px);
+  height: clamp(180px, 28vw, 320px);
+
+  background-image: url("/assets/text-box.png");
   background-repeat: no-repeat;
-  background-size:100% 100%;
+  background-size: contain; 
   background-position: center;
 }
 
@@ -153,6 +173,16 @@ nav{
 
 .msg-text-box:focus {
   outline: none;
+}
+
+.chat-avatar-wrapper {
+  position: absolute;
+  right: -20px;
+  bottom: -18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
 }
 
 #chatAvatarImg {

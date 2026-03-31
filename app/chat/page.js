@@ -1,156 +1,94 @@
 "use client";
-import "./chat.css";
-import "./webapp.css";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
-import { db } from "@/lib/firebaseClient"; 
-import { validateShowId } from "@/lib/validateShowId";
-import { collection,addDoc,getDocs,doc,Timestamp,onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebaseClient";
+import {
+  collection,
+  addDoc,
+  doc,
+  getDoc,
+  getDocs,
+  onSnapshot,
+  Timestamp
+} from "firebase/firestore";
+
+import "./chat.css"; 
 
 export default function ChatPage() {
+
   const router = useRouter();
 
-  const [message, setMessage] = useState("");
   const [username, setUsername] = useState("");
   const [avatar, setAvatar] = useState("");
   const [avatarBgColor, setAvatarBgColor] = useState("");
-  const [showId, setShowId] = useState("");
+  const [message, setMessage] = useState("");
   const [bannedWords, setBannedWords] = useState([]);
-  const [lastMessageTime, setLastMessageTime] = useState(0);
 
-  // initial load
+  const showId = typeof window !== "undefined"
+    ? sessionStorage.getItem("showId")
+    : null;
+
+//Load session data 
   useEffect(() => {
-    let unsubscribe;
+    if (!showId) return;
 
-    const init = async () => {
-      const storedShowId = sessionStorage.getItem("showId");
-      const storedUsername = sessionStorage.getItem("username");
-      const storedAvatar = sessionStorage.getItem("avatar");
-      const storedColor = sessionStorage.getItem("avatarBgColor");
+    setUsername(sessionStorage.getItem("username") || "");
+    setAvatar(sessionStorage.getItem("avatar") || "");
+    setAvatarBgColor(sessionStorage.getItem("avatarBgColor") || "");
 
-      if (!storedShowId || !storedUsername) {
-        router.push("/");
-        return;
-      }
+  }, []);
 
-      const valid = await validateShowId(storedShowId);
-      if (!valid) {
-        sessionStorage.clear();
-        router.push("/");
-        return;
-      }
-
-      setShowId(storedShowId);
-      setUsername(storedUsername);
-      setAvatar(storedAvatar);
-      setAvatarBgColor(storedColor);
-
-      await loadBadWords();
-      unsubscribe = listenToShowChanges(storedShowId);
-    };
-
-    init();
-
-    return () => {
-      if(unsubscribe) unsubscribe();
-    };
-  },[]);
-
-  async function loadBadWords() {
-    try{
+//Load Bad Words 
+  useEffect(() => {
+    const loadBadWords = async () => {
       const snapshot = await getDocs(collection(db, "bad_words"));
-      const words=[];
 
-      snapshot.forEach((doc)=> {
+      let words = [];
+      snapshot.forEach(doc => {
         const data = doc.data();
-        if(data.word) {
-          const split = data.word.toLowerCase().split(/\s+/).filter(Boolean);words.push(...split);        }
+        if (data.word) {
+          words.push(...data.word.toLowerCase().split(/\s+/));
+        }
       });
 
       setBannedWords(words);
-    } catch (err) {
-      console.error("Failed to load bad words", err);
-    }
-  }
-  function listenToShowChanges(showId) {
-    const ref = doc(db, "shows", showId);
+    };
 
-    const unsubscribe = onSnapshot(ref, (snap) => {
-      if (!snap.exists()) return;
+    loadBadWords();
+  }, []);
+//Page direction 
+  useEffect(() => {
+    if (!showId) return;
 
+    const showRef = doc(db, "shows", showId);
+
+    const unsubscribe = onSnapshot(showRef, (snap) => {
       const data = snap.data();
+      if (!data) return;
 
-      if (!data.active) {
-        sessionStorage.clear();
-        router.push("/");
-        return;
-      }
-
-      const currentPath = window.location.pathname; 
-
-      if(data.currentPage === "poll" && currentPath !== "/poll"){
+      if (data.currentPage === "poll") {
         router.push("/poll");
       }
 
-      if (data.currentPage === "userid" && currentPath !== "/user-id"){
+      if (data.currentPage === "userid") {
         router.push("/user-id");
       }
-
-      if (data.currentPage ==="chat" && currentPath !== "/chat" ){
-        router.push("/chat");
-      }
     });
-    return unsubscribe;
-  }
-  function normalizeText(text) {
-    return text
-      .toLowerCase()
-      .replace(/[@4]/g, "a")
-      .replace(/[!1]/g, "i")
-      .replace(/3/g, "e")
-      .replace(/0/g, "o")
-      .replace(/5/g, "s")
-      .replace(/7/g, "t")
-      .replace(/\$/g, "s")
-      .replace(/[^a-z]/g, "")
-      .replace(/(.)\1+/g, "$1");
-  }
 
-  function containsHarmfulContent(text) {
-    if (!text) return false;
-    
-    const normalized = normalizeText(text);
+    return () => unsubscribe();
+  }, [showId]);
+//Validation
+  const validateMessage = (text) => {
+    if (text.length < 2) return false;
+    if (text.length > 120) return false;
 
-    for (let word of bannedWords) {
-      if (normalized.includes(word)) return true;
-    }
+    if (/http|www/.test(text)) return false;
 
-    return false;
-  }
-
-  function validateMessage(text) {
-    const trimmed = text.trim();
-
-    const now = Date.now();
-    if (now - lastMessageTime < 3000) {
-      alert("Wait before sending another message");
-      return false;
-    }
-
-    if (trimmed.length < 2 || trimmed.length > 120) return false;
-
-    if (containsHarmfulContent(trimmed)) {
-      alert("Inappropriate content");
-      return false;
-    }
-
-    setLastMessageTime(now);
     return true;
-  }
-
-  //send message
-  async function handleSend() {
+  };
+// Send Message
+  const sendMessage = async () => {
     if (!message.trim()) return;
     if (!validateMessage(message)) return;
 
@@ -160,72 +98,78 @@ export default function ChatPage() {
       avatar,
       avatarBgColor,
       chat: message,
-      timestamp: Timestamp.now(),
+      timestamp: Timestamp.now()
     });
 
     setMessage("");
-  }
+  };
 
-  //send emoji
-  async function sendEmoji(emoji) {
+//EMOJI SEND
+  const sendEmoji = async (emoji) => {
     await addDoc(collection(db, "emoji"), {
       emoji,
       showId,
-      timestamp: Timestamp.now(),
+      timestamp: Timestamp.now()
     });
-  }
+  };
 
+//  UI
   return (
-    <main className="app-shell">
-      <div className="app-content">
-
-        {/* NAV */}
-        <nav className="nav-header">
-          <Image src="/assets/logo.png" width={120} height={40} alt="logo" />
-        </nav>
-
-        {/* CHAT BOX */}
-        <div className="chat-wrapper">
-          <div className="message-box">
-            <textarea
-              className="msg-text-box"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Type message here"
-              maxLength={100}
-            />
-          </div>
+    <>
+      {/* NAV */}
+      <nav className="nav-header">
+        <div className="nav-logo">
+          <img src="/assets/logo.png" className="logo" />
         </div>
+      </nav>
 
-        <button className="send-button" onClick={handleSend}>
-          Send
-        </button>
+      <main className="app-shell">
+        <div className="app-content">
 
-        {/* USER DISPLAY */}
-        <div className="user-profile-display">
-          <div
-            className="avatar-wrapper"
-            style={{ backgroundColor: avatarBgColor }}
-          >
-            <img src={avatar || "/assets/avatar/default.png"} alt="avatar" />
+          {/* CHAT BOX */}
+          <div className="chat-wrapper">
+            <div className="message-box">
+              <textarea
+                maxLength={100}
+                placeholder="Type message here"
+                className="msg-text-box"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+              />
+            </div>
           </div>
-          <span>{username}</span>
-        </div>
 
-        {/* EMOJIS */}
-        <div className="emoji-container">
-          {["😄", "😭", "☺️", "😕", "🥰"].map((e) => (
-            <button
-              key={e}
-              className="emoji-button"
-              onClick={() => sendEmoji(e)}
+          {/* SEND */}
+          <button className="send-button" onClick={sendMessage}>
+            Send
+          </button>
+
+          {/* PROFILE */}
+          <div className="user-profile-display">
+            <div
+              className="avatar-wrapper"
+              style={{ backgroundColor: avatarBgColor }}
             >
-              {e}
-            </button>
-          ))}
-        </div>
+              <img src={avatar} />
+            </div>
+            <span>{username}</span>
+          </div>
 
-      </div>
-    </main>
+          {/* EMOJIS */}
+          <div className="emoji-container">
+            {["😄","😭","☺️","😕","🥰"].map((emoji) => (
+              <button
+                key={emoji}
+                className="emoji-button"
+                onClick={() => sendEmoji(emoji)}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+
+        </div>
+      </main>
+    </>
   );
 }

@@ -35,7 +35,7 @@ export async function POST(req) {
 
     //write to firestore
     await adminDb
-      .collection("events")
+      .collection("shows")
       .doc(eventId)
       .collection("sections")
       .doc(sectionId)

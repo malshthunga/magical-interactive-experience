@@ -1,47 +1,15 @@
-body {
-  font-family: "Poppins", sans-serif;
-  background-image: url("/assets/background/Mirror-XR-OBS.png");
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  overscroll-behavior: none;
-}
-
-body::before {
-    content: ""; 
-    position:fiex;
-    inset: 0; 
-    background:rgba(0,0,0,0.3);
-    z-index:-1;
-}
 /* poll visibility control */
 
-/* .poll-container {
+.poll-container {
   display: none;
 }
 
 .poll-container.active {
-  display: block;
+  display: flex;
   flex-direction: column;
   align-items: center;
-} */
-.poll-container{
-    width: 100%; 
-    display:flex; 
-    flex-direction: column; 
-    align-items:center; 
 }
 
-@keyframes fadeIn {
-    from{
-        opacity: 0; 
-        transform: translateY(10px);
-    }
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-}
 /* emoji bar */
 
 .emoji-container {
@@ -53,17 +21,6 @@ body::before {
   background: rgba(255,255,255,0.12);
   backdrop-filter: blur(10px);
   margin-top: 20px;
-}
-.emoji-button {
-    font-size:20px; 
-    background:transparent;
-    border:none; 
-    cursor:pointer; 
-    transition:transform 0.2s ease;
-}
-
-.emoji-button:hover{
-    transform:scale(1.2);
 }
 
 /* only for poll 1 */
@@ -157,14 +114,13 @@ body::before {
 
 /*selected state */
 
-.poll-option.selected {
+/* .poll-option.selected {
   outline: 3px solid #FFD700;
   transform: scale(1.05);
-}
+} */
 
 .poll-option.voted {
-  opacity: 0.5;
-  transform: none !important;
+  opacity: 0.6;
   pointer-events: none;
 }
 

@@ -17,9 +17,10 @@ import {
 import { POLL_CONFIG } from "@/lib/pollConfig";
 import "./admin.css";
 
+
 export default function AdminPage() {
 
-  const COLLECTION_NAME = "events";
+  const COLLECTION_NAME = "shows";
 
   const [showId, setShowId] = useState("");
   const [audienceSize, setAudienceSize] = useState("");
@@ -30,6 +31,7 @@ export default function AdminPage() {
   const [currentPage, setCurrentPage] = useState("userid");
   const [projection, setProjection] = useState(false);
   const [selectedSet, setSelectedSet] = useState(null);
+  const [poll1Winner, setPoll1Winner] = useState(null);
   const [poll2Winner, setPoll2Winner] = useState(null);
   const [poll3Winner, setPoll3Winner] = useState(null);
 
@@ -47,12 +49,15 @@ export default function AdminPage() {
       return;
     }
 
-    const showRef = doc(db, COLLECTION_NAME, showId);
+
+    const showRef = doc(db, "shows", showId);
 
     await setDoc(showRef, {
       currentPoll: "p1",
-      currentPage: "userid",
-      audienceSize: parseInt(audienceSize)
+      audienceSize: parseInt(audienceSize), 
+      counts: {
+        p1: { a: 0, b: 0, c: 0, d: 0}
+      }
     }, { merge: true });
 
     setCurrentShowId(showId);
@@ -62,7 +67,7 @@ export default function AdminPage() {
   useEffect(() => {
     if (!currentShowId) return;
 
-    const showRef = doc(db, COLLECTION_NAME, currentShowId);
+    const showRef = doc(db, "shows", currentShowId);
 
     const unsubscribe = onSnapshot(showRef, (snapshot) => {
       const data = snapshot.data();
@@ -71,7 +76,9 @@ export default function AdminPage() {
       setCounts(data.counts || {});
       setCurrentPoll(data.currentPoll);
       setCurrentPage(data.currentPage);
+
       setSelectedSet(data.selectedSet);
+      setPoll1Winner(data.poll1Winner);
       setPoll2Winner(data.poll2Winner);
       setPoll3Winner(data.poll3Winner);
     });
@@ -79,16 +86,17 @@ export default function AdminPage() {
     return () => unsubscribe();
   }, [currentShowId]);
 
+
   // reset
   const resetShow = async () => {
     if (!currentShowId) return;
 
-    const showRef = doc(db, COLLECTION_NAME, currentShowId);
+    const showRef = doc(db, "shows", currentShowId);
 
     await setDoc(showRef, {
       currentPoll: "p1",
       currentPage: "userid",
-      counts: {},
+      counts: { p1: { a:0, b:0, c:0, d:0 }},
       votedUsers: {},
       selectedSet: null,
       poll1Winner: null,
@@ -96,36 +104,31 @@ export default function AdminPage() {
       poll3Winner: null
     }, { merge: true });
 
-    const chatQuery = query(
-      collection(db, "chat_message_collection"),
-      where("showId", "==", currentShowId)
-    );
-
-    const snapshot = await getDocs(chatQuery);
-    snapshot.forEach(async (docSnap) => {
-      await deleteDoc(docSnap.ref);
-    });
-
-    alert("Show reset");
+    alert("show reset");
   };
+    //navigation
+    const updatePage = async (page, poll = null) => {
+      console.log("currentShowId:", currentShowId);
+      if (!currentShowId) return;
 
-  // navigation
-  const updatePage = async (page, poll = null) => {
+      if (!currentShowId) {
+        console.log("NO SHOW LOADED");
+        return;
+      }
+
+      const showRef = doc(db, "shows", currentShowId);
+
+      const updateData = { currentPage: page };
+      if (poll) updateData.currentPoll = poll;
+      console.log("UPDATING TO:", page);
+      await updateDoc(showRef, updateData);
+    };
+
+    //advance story 
+    const advanceStory = async () => {
     if (!currentShowId) return;
 
-    const showRef = doc(db, COLLECTION_NAME, currentShowId);
-
-    const updateData = { currentPage: page };
-    if (poll) updateData.currentPoll = poll;
-
-    await updateDoc(showRef, updateData);
-  };
-
-  // advance story
-  const advanceStory = async () => {
-    if (!currentShowId) return;
-
-    const showRef = doc(db, COLLECTION_NAME, currentShowId);
+    const showRef = doc(db, "shows", currentShowId);
     const snapshot = await getDoc(showRef);
     const data = snapshot.data();
 
@@ -185,32 +188,31 @@ export default function AdminPage() {
 
     await updateDoc(showRef, updateData);
   };
+
   const getPollOptions = () => {
     if (!currentPoll) return [];
 
-    // P1
     if (currentPoll === "p1") {
       return POLL_CONFIG.p1.options;
     }
 
-    // P2 (depends on selectedSet)
     if (currentPoll === "p2") {
       return POLL_CONFIG.p2[selectedSet]?.options || [];
     }
 
-    // P3 (depends on poll2Winner)
     if (currentPoll === "p3") {
       return POLL_CONFIG.p3[poll2Winner] || [];
     }
-
-    // P4 (depends on poll3Winner)
     if (currentPoll === "p4") {
-      return POLL_CONFIG.p4[poll3Winner] || [];
+      return POLL_CONFIG.p4[poll1Winner] || [];
     }
 
     return [];
   };
-  // UI
+
+  const options = getPollOptions() || [];
+
+//UI
   return (
     <div className={projection ? "projection-mode" : ""}>
 
@@ -219,7 +221,6 @@ export default function AdminPage() {
       </button>
 
       <div id="adminControls">
-
         <div className="admin-topbar">
 
           <img src="/assets/logo.png" className="logo" />
@@ -241,49 +242,77 @@ export default function AdminPage() {
 
             <button onClick={loadShow}>Load Show</button>
             <button onClick={resetShow}>Reset</button>
+            <button onClick={() => updatePage("poll", "p1")}>Start Poll</button>
+            <button onClick={advanceStory}>Next Question</button>
+            <button onClick={() => setProjection(true)}>Projection Mode</button>
           </div>
-
         </div>
+          <nav className="program-nav">
+            <ul className="program-menu">
 
-        {/* NAV */}
-        <nav className="program-nav">
-          <ul className="program-menu">
+              <li className="dropdown">
+                <a href="#">Mirror XR Seed</a>
+                <ul className="dropdown-content">
+                  <li><button>Button1</button></li>
+                  <li><button>Button2</button></li>
+                  <li><button>Button3</button></li>
+                </ul>
+              </li>
 
-            <li className="dropdown">
-              <a href="#">Fringe</a>
+              <li className="dropdown">
+                <a href="#">Mirror XR Quest</a>
+                <ul className="dropdown-content">
+                  <li><button>Button4</button></li>
+                  <li><button>Button5</button></li>
+                  <li><button>Button6</button></li>
+                </ul>
+              </li>
 
-              <ul className="dropdown-content">
+              <li className="dropdown">
+                <a href="#">Mirror XR Horizons</a>
+                <ul className="dropdown-content">
+                  <li><button>Button7</button></li>
+                  <li><button>Button8</button></li>
+                  <li><button>Button9</button></li>
+                </ul>
+              </li>
 
-                <li><button onClick={() => updatePage("userid")}>User Setup</button></li>
-                <li><button onClick={() => updatePage("chat")}>Chat</button></li>
-                <li><button onClick={() => updatePage("poll","p1")}>Poll</button></li>
+              <li className="dropdown">
+                <a href="#">Fringe</a>
+                <ul className="dropdown-content">
 
-                <li><button onClick={() => setProjection(true)}>Projector</button></li>
+                  <li><button onClick={() => updatePage("userid")}>User Setup</button></li>
+                  <li><button onClick={() => updatePage("chat")}>Start Chat</button></li>
+                  <li><button onClick={() => updatePage("poll","p1")}>Go To Poll</button></li>
+                  <li><button onClick={() => updatePage("chat")}>Go To Chat</button></li>
+                  <li><button onClick={() => setProjection(true)}>Projector</button></li>
 
-                <li><hr /></li>
+                  <li><hr /></li>
 
-                <li><button onClick={() => updatePage("poll","p1")}>Back P1</button></li>
-                <li><button onClick={() => updatePage("poll","p2")}>Back P2</button></li>
-                <li><button onClick={() => updatePage("poll","p3")}>Back P3</button></li>
+                  <li><button onClick={() => updatePage("poll","p1")}>Back To P1</button></li>
+                  <li><button onClick={() => updatePage("poll","p2")}>Back To P2</button></li>
+                  <li><button onClick={() => updatePage("poll","p3")}>Back To P3</button></li>
+                  <li><button onClick={() => updatePage("chat")}>Back To Chat</button></li>
+                  <li><button onClick={() => updatePage("userid")}>Back To User</button></li>
 
-                <li><button onClick={advanceStory}>Advance Story</button></li>
+                  <li><hr /></li>
 
-              </ul>
-            </li>
+                  <li><button onClick={advanceStory}>Advance Story</button></li>
 
-          </ul>
-        </nav>
-      </div>
+                </ul>
+              </li>
+
+            </ul>
+          </nav>
+                </div>
 
       {/* POLL UI */}
       <div id="main-container">
 
-        {currentPage === "poll" && (
+        {(currentPage === "poll" || currentPoll === "p1") && (
           <div className="poll-container">
 
             <h2>Poll {currentPoll}</h2>
-
-            const options = getPollOptions();
 
             {options.map((opt) => {
               const value = counts?.[currentPoll]?.[opt.id] || 0;
@@ -303,15 +332,12 @@ export default function AdminPage() {
 
                   <div className="option-content">
 
-                    {/* IMAGE (ONLY P1 HAS IT) */}
                     {opt.img && (
                       <img src={opt.img} className="item-img" />
                     )}
 
-                    {/* TEXT / LABEL */}
-                    <span>{opt.label || opt.text}</span>
+                    <span>{opt.label || opt.text || opt.key}</span>
 
-                    {/* COUNT */}
                     <span className="vote-count">{value}</span>
 
                   </div>
@@ -322,9 +348,7 @@ export default function AdminPage() {
 
           </div>
         )}
-
       </div>
-
     </div>
   );
 }

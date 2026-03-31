@@ -49,7 +49,9 @@ export default function UserIdPage() {
   //FIRESTORE LISTENER
   useEffect(() => {
       if(!showId) return; 
+
       const showRef = doc(db, "shows", showId);
+
       const unsubscribe = onSnapshot(showRef, (docSnap) => {
           if(!docSnap.exists()) return;
 
@@ -61,13 +63,24 @@ export default function UserIdPage() {
               return;
           }
 
-          if(data.currentPage === "chat"){
+          const targetPage = data.currentPage;
+          const currentPath = window.location.pathname;
+
+          if(targetPage === "chat" && currentPath !== "/chat") {
               router.push("/chat");
           }
-      }); 
 
-      return () => unsubscribe();
-  }, [showId]);
+          if(targetPage === "poll" && currentPath !== "/poll") {
+            router.push("/poll");
+          }
+
+          if(targetPage === "userid" && currentPath !== "/user-id"){
+            router.push("/user-id");
+          }
+        }); 
+
+        return () => unsubscribe();
+    }, [showId]);
 
   //RESTORE SESSION DATA
   useEffect(() => {

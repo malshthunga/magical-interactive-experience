@@ -1,3 +1,4 @@
+import PageListener from "@/components/pageListener"; 
 import { Suspense } from "react";
 import { Cherry_Bomb_One, Poppins, Delius } from "next/font/google";
 import "./globals.css";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }) {
         <Suspense
           fallback={<div className="p-6 text-gray-500 text-sm">Loading…</div>}
         >
+          <PageListener />
           {children}
         </Suspense>
       </body>
