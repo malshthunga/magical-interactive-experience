@@ -11,7 +11,7 @@ export default function PollPage() {
   const router = useRouter();
   const [showId, setShowId] = useState(null);
   const [userId, setUserId] = useState(null);
-  const [currentPoll, setCurentPoll] = useState(null); 
+  const [currentPoll, setCurrentPoll] = useState(null);
   const [selectedSet, setSelectedSet] = useState(null); 
   const [poll2Winner, setPoll2Winner] = useState(null); 
 
@@ -20,8 +20,8 @@ export default function PollPage() {
 
 
   useEffect(() => {
-    const storedShowId = localStorage.getItem("showId"); 
-    let storedUserId = localStorage.getItem("userId"); 
+    const storedShowId = sessionStorage.getItem("showId"); 
+    let storedUserId = sessionStorage.getItem("userId"); 
 
     if(!storedShowId) {
       router.push("/");
@@ -30,11 +30,11 @@ export default function PollPage() {
 
     if (!storedUserId) {
       storedUserId = crypto.randomUUID();
-      localStorage.setItem("userId", storedUserId);
+      sessionStorage.setItem("userId", storedUserId);
     }
 
-    storedShowId(storedShowId); 
-    storedUserId(storedUserId);
+    setShowId(storedShowId); 
+    setUserId(storedUserId);
   }, []);
 
   //----FIRESTORE LISTENER ----//
@@ -56,7 +56,7 @@ export default function PollPage() {
       if (data.currentPage === "chat") router.push("/chat"); 
       if (data.currentPage === "userid") router.push("/user-id");
       if (data.currentPage === "fringe") window.location.href = "https://www.creartdigitalmedia.com.au/fringe-2026";
-
+      if (data.currentPage !=="poll") return;
       //state updates
       setCurrentPoll(data.currentPoll); 
       setSelectedSet(data.selectedSet);
@@ -72,8 +72,7 @@ export default function PollPage() {
       }
 
       if (data.currentPoll === "p2" && data.selectedSet) {
-        setOptions( POLL_CONFIG.p2[data.selectedSet]?.options || []
-        );
+        setOptions( POLL_CONFIG.p2[data.selectedSet]?.options || []);
       }
 
       if (data.currentPoll === "p3" && data.poll2Winner) {
@@ -105,7 +104,7 @@ export default function PollPage() {
 
   ///emoji
   const sendEmoji = async (emoji) => {
-    await addDoc(collection(db, "emoji"), {
+    await addDoc(collection(db, "shows", showId, "emojis"), {
       showId,
       emoji,
       timestamp: Timestamp.now(),

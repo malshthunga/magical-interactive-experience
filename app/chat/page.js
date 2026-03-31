@@ -92,7 +92,7 @@ export default function ChatPage() {
     if (!message.trim()) return;
     if (!validateMessage(message)) return;
 
-    await addDoc(collection(db, "chat_message_collection"), {
+    await addDoc(collection(db, "shows", showId, "messages"), {
       showId,
       username,
       avatar,
@@ -106,7 +106,7 @@ export default function ChatPage() {
 
 //EMOJI SEND
   const sendEmoji = async (emoji) => {
-    await addDoc(collection(db, "emoji"), {
+    await addDoc(collection(db, "shows", showId, "emojis"), {
       emoji,
       showId,
       timestamp: Timestamp.now()
