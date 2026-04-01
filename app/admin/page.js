@@ -36,10 +36,10 @@ export default function AdminPage() {
   const [poll3Winner, setPoll3Winner] = useState(null);
 
   const ITEM_TO_SET = {
-    a: "Tea",
-    b: "Kintsugi",
-    c: "Jar",
-    d: "Pen"
+    A: "Tea",
+    B: "Kintsugi",
+    C: "Jar",
+    D: "Pen"
   };
 
   // load show
@@ -180,11 +180,15 @@ export default function AdminPage() {
     } else if (currentPoll === "p2") {
       nextPoll = "p3";
 
-      const poll2Winner = `${data.selectedSet}${winningOption.toUpperCase()}`; 
+      const poll2Options = POLL_CONFIG.p2[data.selectedSet]?.options || [];
+      const selectedOption = poll2Options.find(
+        opt => opt.id.toLowerCase() === winningOption.toLowerCase()
+      );
+      const poll2Winner = selectedOption?.key;
 
       updateData = {
         currentPoll: nextPoll,
-        poll2Winner: winningOption
+        poll2Winner: poll2Winner,
       };
 
     } else if (currentPoll === "p3") {
@@ -218,14 +222,13 @@ export default function AdminPage() {
     }
 
     if (currentPoll === "p3") {
-      if(!poll2Winner) return[];
+      if (!poll2Winner) return [];
       return POLL_CONFIG.p3[poll2Winner] || [];
     }
     if (currentPoll === "p4") {
-      if (!poll1Winner) return [];
+      if (!selectedSet) return [];
 
-      const key = `${poll1Winner.toUpperCase()}1`; 
-      return POLL_CONFIG.p4[key] || [];
+      return POLL_CONFIG.p4[selectedSet]?.options || [];
     }
 
     return [];
@@ -331,41 +334,54 @@ export default function AdminPage() {
       <div id="main-container">
 
         {(currentPage === "poll" || currentPoll === "p1") && (
-          <div className="poll-container">
+          <div className="poll-container active">
 
             <h2>Poll {currentPoll}</h2>
 
-            {options.map((opt) => {
-              const value = counts?.[currentPoll]?.[opt.id] || 0;
+              {/* ---------- POLL 1 ---------- */}
+              {currentPoll === "p1" ? (
 
-              const total = Object.values(counts?.[currentPoll] || {})
-                .reduce((a, b) => a + b, 0);
+                <div className="poll-bars">
+                  {options.map((opt) => {
+                    const value = counts?.[currentPoll]?.[opt.id] || 0;
 
-              const percent = total ? (value / total) * 100 : 0;
-
-              return (
-                <div key={opt.id} className="option-row">
-
-                  <div
-                    className="bar-fill"
-                    style={{ width: `${percent}%` }}
-                  />
-
-                  <div className="option-content">
-
-                    {opt.img && (
-                      <img src={opt.img} className="item-img" />
-                    )}
-
-                    <span>{opt.text || opt.label || opt.key}</span>
-
-                    <span className="vote-count">{value}</span>
-
-                  </div>
-
+                    return (
+                      <div key={opt.id} className="poll-option-row admin-p1">
+                        <img src={opt.img} className="p1-image" />
+                        <div className="vote-count">{value}</div>
+                        <div className="option-text">{opt.label}</div>
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
+
+              ) : (
+                <div className="options-container">
+                  {options.map((opt) => {
+                    const value = counts?.[currentPoll]?.[opt.id] || 0;
+                    const name = opt.label || opt.text?.split(":")[0];
+                    return (
+                      <div key={opt.id} className="poll-option-row admin-row">
+
+
+                      <img
+                        src={`/assets/avatars/iPad-IU-${name}.png`}
+                        className="poll-avatar"
+                      />
+
+                        <div className="option-text">
+                          {opt.text || opt.label}
+                        </div>
+
+                        <div className="vote-count">
+                          {value}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+              )}
 
           </div>
         )}

@@ -9,6 +9,7 @@
 
   export default function PollPage() {
     const router = useRouter();
+
     const [showId, setShowId] = useState(null);
     const [userId, setUserId] = useState(null);
     const [currentPoll, setCurrentPoll] = useState(null);
@@ -17,7 +18,12 @@
     const [poll3Winner, setPoll3Winner] = useState(null);
     const [options, setOptions] = useState([]);
     const [hasSubmitted, setHasSubmitted] = useState(false);
-
+    const avatarMap = {
+      Dewdrop: "/assets/avatars/iPad-IU-Dewdrop.png",
+      Whimsy: "/assets/avatars/iPad-IU-Whimsy.png",
+      Twinkle: "/assets/avatars/iPad-IU-Twinkle.png",
+      Pebble: "/assets/avatars/iPad-IU-Pebble.png"
+    };
 
     useEffect(() => {
       const storedShowId = sessionStorage.getItem("showId"); 
@@ -72,10 +78,10 @@
         }
 
         const mapSet = {
-          Tea: "A", 
-          Kintsugi: "B", 
-          Jar:"C", 
-          Pen:"D"
+          Tea: "a", 
+          Kintsugi: "b", 
+          Jar:"c", 
+          Pen:"d"
         };
 
         if (data.currentPoll === "p2" && data.selectedSet) {
@@ -89,14 +95,21 @@
         }
 
         if (data.currentPoll === "p3" && data.poll2Winner) {
-          const setKey = mapSet[data.selectedSet]; 
-          const key = setKey + data.poll2Winner.toUpperCase(); 
-          setOptions(POLL_CONFIG.p3[key] || []);
+          setOptions(POLL_CONFIG.p3[data.poll2Winner] || []);
         }
 
         // P4 depends ONLY on p1
         if (data.currentPoll === "p4" && data.selectedSet) {
-          const setKey = mapSet[data.selectedSet];
+          const mapSet = {
+            Tea: "a",
+            Kintsugi: "b",
+            Jar: "c",
+            Pen: "d"
+          };
+
+          const setKey =
+            mapSet[data.selectedSet] || data.selectedSet?.toLowerCase();
+
           setOptions(POLL_CONFIG.p4[setKey] || []);
         }
       });
@@ -105,15 +118,16 @@
     }, [showId, userId]);
     //vote 
     const handleVote = async (optionId) => {
-      if (hasSubmitted) return; 
-
-      setHasSubmitted(true); 
+      // if (hasSubmitted) return; 
+      if (!showId || !currentPoll) return;
       const showRef = doc(db, "shows", showId); 
 
       await updateDoc(showRef, {
         [`counts.${currentPoll}.${optionId}`]: increment(1),
         [`votedUsers.${currentPoll}.${userId}`]: true
       });
+
+      setHasSubmitted(true);
     };
 
     ///emoji
@@ -160,14 +174,12 @@
                     className="poll-option-row"
                     onClick={() => handleVote(opt.id)}
                   >
-                    <div className="option-image">
-                      {opt.key && (
-                        <img
-                          src={`/assets/P2/${opt.key}.png`}
-                          className="poll-avatar"
-                        />
-                      )}
-                    </div>
+                  <div className="option-image">
+                    <img
+                      src={avatarMap[opt.label]}
+                      className="poll-avatar"
+                    />
+                  </div>
 
                     <div className="option-text">
                       {opt.text || ""}
