@@ -86,7 +86,14 @@ export default function AdminPage() {
     return () => unsubscribe();
   }, [currentShowId]);
 
-
+  useEffect(() => {
+    console.log("STATE DEBUG →");
+    console.log("currentPoll:", currentPoll);
+    console.log("selectedSet:", selectedSet);
+    console.log("poll1Winner:", poll1Winner);
+    console.log("poll2Winner:", poll2Winner);
+    console.log("poll3Winner:", poll3Winner);
+  }, [currentPoll, selectedSet, poll1Winner, poll2Winner, poll3Winner]);
   // reset
   const resetShow = async () => {
     if (!currentShowId) return;
@@ -162,23 +169,32 @@ export default function AdminPage() {
 
     if (currentPoll === "p1") {
       nextPoll = "p2";
+
+      const selectedSet = winningOption.toUpperCase();
+
       updateData = {
         currentPoll: nextPoll,
-        selectedSet: ITEM_TO_SET[winningOption],
+        selectedSet: winningOption.toUpperCase(),
         poll1Winner: winningOption
       };
     } else if (currentPoll === "p2") {
       nextPoll = "p3";
+
+      const poll2Winner = `${data.selectedSet}${winningOption.toUpperCase()}`; 
+
       updateData = {
         currentPoll: nextPoll,
         poll2Winner: winningOption
       };
+
     } else if (currentPoll === "p3") {
       nextPoll = "p4";
+
       updateData = {
         currentPoll: nextPoll,
         poll3Winner: winningOption
       };
+      
     } else {
       nextPoll = "p2";
       updateData = { currentPoll: nextPoll };
@@ -197,14 +213,19 @@ export default function AdminPage() {
     }
 
     if (currentPoll === "p2") {
+      if (!selectedSet) return [];
       return POLL_CONFIG.p2[selectedSet]?.options || [];
     }
 
     if (currentPoll === "p3") {
+      if(!poll2Winner) return[];
       return POLL_CONFIG.p3[poll2Winner] || [];
     }
     if (currentPoll === "p4") {
-      return POLL_CONFIG.p4[poll1Winner] || [];
+      if (!poll1Winner) return [];
+
+      const key = `${poll1Winner.toUpperCase()}1`; 
+      return POLL_CONFIG.p4[key] || [];
     }
 
     return [];
@@ -336,7 +357,7 @@ export default function AdminPage() {
                       <img src={opt.img} className="item-img" />
                     )}
 
-                    <span>{opt.label || opt.text || opt.key}</span>
+                    <span>{opt.text || opt.label || opt.key}</span>
 
                     <span className="vote-count">{value}</span>
 
