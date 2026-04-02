@@ -1,3 +1,4 @@
+// opens camera, shows background and mirrors effect 
 "use client";
 import Image from "next/image";
 import { useState } from "react";

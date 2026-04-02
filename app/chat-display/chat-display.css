@@ -74,7 +74,7 @@ body {
     word-break: break-word;
     overflow-wrap: break-word;
     white-space: normal;
-    background-image: url("/assets/background/text-box.png");
+    background-image: url("/public/assets/text-box.png");
     background-size: 100% 100%;
     background-repeat: no-repeat;
     box-sizing: border-box;

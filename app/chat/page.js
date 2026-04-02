@@ -92,13 +92,13 @@ export default function ChatPage() {
     if (!message.trim()) return;
     if (!validateMessage(message)) return;
 
-    await addDoc(collection(db, "shows", showId, "messages"), {
+    await addDoc(collection(db, "chat_message_collection"), {
       showId,
       username,
       avatar,
       avatarBgColor,
       chat: message,
-      timestamp: Timestamp.now()
+      createdAt: Timestamp.now()
     });
 
     setMessage("");
@@ -150,7 +150,7 @@ export default function ChatPage() {
               className="avatar-wrapper"
               style={{ backgroundColor: avatarBgColor }}
             >
-              <img src={avatar} />
+              {avatar && <img src={avatar} />}
             </div>
             <span>{username}</span>
           </div>

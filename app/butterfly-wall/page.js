@@ -11,7 +11,7 @@ import {
   onSnapshot,
   where
 } from "firebase/firestore";
-import Butterfly from "../components/Butterfly";
+import Butterfly from "@/components/Butterfly.jsx";
 import UserViewModal from "@/components/UserViewModal";
 
 export default function Home() {
